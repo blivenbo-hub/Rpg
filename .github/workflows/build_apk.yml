@@ -9,11 +9,11 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -48,7 +48,7 @@ jobs:
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
           set +e
-            sudo tee /usr/local/bin/autoreconf >/dev/null << 'AUTORECONF_EOF'
+            printf '%s\n' '#!/usr/bin/env bash' 'set -euo pipefail' 'export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"' 'if [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then libtoolize --copy --force --quiet || true; fi' 'exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"' | sudo tee /usr/local/bin/autoreconf >/dev/null'
             #!/usr/bin/env bash
             set -euo pipefail
             export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
@@ -70,13 +70,13 @@ jobs:
           fi
       - name: Upload APK
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: rpg-apk
           path: bin/*.apk
       - name: Upload build log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: buildozer-log
           path: buildozer.out
