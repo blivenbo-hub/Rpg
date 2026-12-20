@@ -36,6 +36,29 @@ class TopBar(BoxLayout):
             self.add_widget(btn)
 
 
+class ModeTabs(BoxLayout):
+    MODES = ("Party", "Quests", "Combat", "Log")
+
+    def __init__(self, on_select, **kwargs):
+        super().__init__(
+            orientation="horizontal",
+            size_hint_y=None,
+            height=dp(42),
+            spacing=dp(4),
+            **kwargs,
+        )
+        self._buttons = {}
+        for mode in self.MODES:
+            button = Button(text=mode, font_size=dp(12))
+            button.bind(on_release=lambda _, selected=mode: on_select(selected))
+            self._buttons[mode] = button
+            self.add_widget(button)
+
+    def set_active(self, mode: str):
+        for name, button in self._buttons.items():
+            button.disabled = name == mode
+
+
 class LogPanel(ScrollView):
     def __init__(self, max_lines=120, **kwargs):
         super().__init__(do_scroll_x=False, **kwargs)
