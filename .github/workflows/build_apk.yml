@@ -26,8 +26,11 @@ jobs:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
       - name: Expose sdkmanager for Buildozer
         run: |
+          SDKMANAGER="$(command -v sdkmanager)"
+          CMDLINE_TOOLS_DIR="$(dirname "$(dirname "$SDKMANAGER")")"
+          ln -sfn "$CMDLINE_TOOLS_DIR" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
           mkdir -p "$ANDROID_SDK_ROOT/tools/bin"
-          ln -sf "$(command -v sdkmanager)" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
+          ln -sf "$SDKMANAGER" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
       - name: Install Buildozer dependencies
         run: |
           sudo apt-get update
