@@ -20,7 +20,7 @@ jobs:
       - name: Install Buildozer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf automake libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev patch
           python3 -m pip install --upgrade --break-system-packages pip wheel setuptools cython buildozer
       - name: Stage SDK and build APK
         env:
@@ -30,21 +30,24 @@ jobs:
           set -euo pipefail
           SDK_DST="/home/runner/.buildozer/android/platform/android-sdk"
           SDK_SRC="/usr/local/lib/android/sdk"
-          mkdir -p "$SDK_DST/tools/bin"
-          for d in platforms build-tools platform-tools cmdline-tools licenses; do
+          mkdir -p "$SDK_DST/tools/bin" "$SDK_DST/platforms"
+          for d in build-tools platform-tools cmdline-tools licenses; do
             if [ -e "$SDK_SRC/$d" ] && [ ! -e "$SDK_DST/$d" ]; then
               ln -s "$SDK_SRC/$d" "$SDK_DST/$d"
             fi
           done
-          cat << 'SHIM' > "$SDK_DST/tools/bin/sdkmanager"
-          #!/usr/bin/env bash
-          if [[ "$*" == *"--list"* ]]; then
-            printf 'Available Packages:\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\n  platforms;android-34 | 2 | Android SDK Platform 34\n'
-          fi
-          exit 0
-          SHIM
+          for p in "$SDK_SRC/platforms/"*; do
+            [ -e "$p" ] || continue
+            base="$(basename "$p")"
+            [ ! -e "$SDK_DST/platforms/$base" ] && ln -s "$p" "$SDK_DST/platforms/$base"
+          done
+          printf '#!/usr/bin/env bash\nif [[ "$*" == *"--list"* ]]; then\n  printf "Available Packages:\\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\\n  platforms;android-33 | 3 | Android SDK Platform 33\\n  platforms;android-34 | 2 | Android SDK Platform 34\\n"\nfi\nexit 0\n' > "$SDK_DST/tools/bin/sdkmanager"
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
-          buildozer android debug
+          buildozer android debug || {
+            echo "=== Recent .buildozer logs ==="
+            find .buildozer -name "*.log" -type f -exec tail -n 80 {} + 2>/dev/null || true
+            exit 1
+          }
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
