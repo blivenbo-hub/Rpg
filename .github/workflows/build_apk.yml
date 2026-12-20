@@ -48,15 +48,15 @@ jobs:
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
           set +e
-          sudo tee /usr/local/bin/autoreconf >/dev/null << 'AUTORECONF_EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
-if [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then
-  libtoolize --copy --force --quiet || true
-fi
-exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
-AUTORECONF_EOF
+            sudo tee /usr/local/bin/autoreconf >/dev/null << 'AUTORECONF_EOF'
+            #!/usr/bin/env bash
+            set -euo pipefail
+            export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+            if [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then
+              libtoolize --copy --force --quiet || true
+            fi
+            exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
+            AUTORECONF_EOF
           sudo chmod +x /usr/local/bin/autoreconf
           which autoreconf
           unset ANDROIDAPI ANDROIDMINAPI
