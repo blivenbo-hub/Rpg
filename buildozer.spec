@@ -13,8 +13,11 @@ fullscreen = 0
 log_level = 2
 warn_on_root = 1
 
-# Android build targets (adjust API/NDK as needed in your build environment)
 android.permissions = INTERNET
 android.api = 34
 android.minapi = 24
+android.sdk = 34
+android.ndk = 27.3.13750724
+android.build_tools_version = 34.0.0
 android.archs = arm64-v8a
+android.accept_sdk_license = True
