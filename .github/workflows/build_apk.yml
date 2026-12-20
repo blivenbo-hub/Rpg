@@ -26,7 +26,6 @@ jobs:
         env:
           ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
           ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
-          ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.3.13750724
         run: |
           set -euo pipefail
           SDK_DST="/home/runner/.buildozer/android/platform/android-sdk"
@@ -37,7 +36,13 @@ jobs:
               ln -s "$SDK_SRC/$d" "$SDK_DST/$d"
             fi
           done
-          printf '#!/usr/bin/env bash\nexit 0\n' > "$SDK_DST/tools/bin/sdkmanager"
+          cat << 'SHIM' > "$SDK_DST/tools/bin/sdkmanager"
+          #!/usr/bin/env bash
+          if [[ "$*" == *"--list"* ]]; then
+            printf 'Available Packages:\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\n  platforms;android-34 | 2 | Android SDK Platform 34\n'
+          fi
+          exit 0
+          SHIM
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           buildozer android debug
       - name: Upload APK
