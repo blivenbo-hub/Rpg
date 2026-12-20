@@ -51,6 +51,16 @@ class LogPanel(ScrollView):
         self._label.bind(texture_size=lambda w, val: setattr(w, "height", val[1]))
         self.add_widget(self._label)
 
+    def set_lines(self, lines):
+        maxlen = self._lines.maxlen
+        self._lines.clear()
+        if maxlen is not None:
+            from collections import deque
+            self._lines = deque(maxlen=maxlen)
+        self._label.text = ""
+        for line in lines:
+            self.append(str(line))
+
     def append(self, line: str):
         self._lines.append(line)
         self._label.text = "\n".join(self._lines)
