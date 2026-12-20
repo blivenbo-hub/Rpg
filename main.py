@@ -476,15 +476,39 @@ class RpgRoot(BoxLayout):
 
 
 class RpgApkApp(App):
-    def build(self):
+    def _stage(self, msg: str):
         try:
-            app_dir = self.user_data_dir if os.path.isdir(self.user_data_dir) else os.path.dirname(os.path.abspath(__file__))
-            save_path = os.path.join(app_dir, "parties.dat")
-            return RpgRoot(GameEngine(save_path=save_path))
+            os.makedirs(self.user_data_dir, exist_ok=True)
+            log_path = os.path.join(self.user_data_dir, "rpg_boot.log")
+            with open(log_path, "a", encoding="utf-8") as fh:
+                fh.write(f"{time.time():.3f} {msg}\n")
+                fh.flush()
+        except OSError:
+            pass
+
+    def build(self):
+        self._stage("build:start")
+        try:
+            os.makedirs(self.user_data_dir, exist_ok=True)
+            save_path = os.path.join(self.user_data_dir, "parties.dat")
+            self._stage("engine:init")
+            engine = GameEngine(save_path=save_path)
+            self._stage("root:init")
+            root = RpgRoot(engine)
+            self._stage("build:done")
+            return root
         except Exception:
-            return CrashScreen(traceback.format_exc())
+            tb = traceback.format_exc()
+            self._stage("build:error\n" + tb)
+            return CrashScreen(tb)
 
 
 if __name__ == "__main__":
     _write_crash_log(RuntimeError("BOOT_MARKER"), RuntimeError("entered __main__"), None)
-    RpgApkApp().run()
+    app = RpgApkApp()
+    try:
+        app.run()
+    except BaseException as exc:
+        app._stage(f"run:exit:{type(exc).__name__}:{exc}")
+        _write_crash_log(type(exc), exc, exc.__traceback__)
+        raise
