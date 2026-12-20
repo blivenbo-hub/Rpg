@@ -1,4 +1,4 @@
-import os, sys, time, traceback
+import sys
 
 def _crash_log_paths():
 
@@ -55,9 +55,6 @@ def _excepthook(exc_type, exc_val, exc_tb):
 sys.excepthook = _excepthook
 
 
-import os
-import time
-import traceback
 from kivy.app import App
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
@@ -75,9 +72,9 @@ from rpg_quests_flows import (
     start_puzzle_session,
     start_search_session,
 )
-from game_runtime import ADVENTURE_NODES, GameRuntime, default_party_specs
+from game_runtime import default_party_specs
 from rpg_core import ClassName
-from ui_panels import LogPanel, ModeTabs, PartyCreatorPopup, TopBar
+from ui_panels import LogPanel, PartyCreatorPopup, TopBar
 
 
 def _default_specs():
@@ -433,13 +430,12 @@ class RpgRoot(BoxLayout):
             self.status.text = "Create or load a party first."
             return
         try:
-            combatants = [
-                CombatantState(name=m.name, hp=40 + m.level * 10, max_hp=40 + m.level * 10, speed=10 + m.level)
-                for m in party.members
+            self.combat_states = [CombatantState(character=m) for m in party.members]
+            self.combat_enemies = [
+                EnemyCombatant(name="Ash Stalker", archetype="stalker", hp=90, ac=12, dex=9)
             ]
-            enemies = [EnemyCombatant(name="Ash Stalker", hp=90, max_hp=90, speed=9, power=12)]
-            self.combat = CombatEngine(combatants, enemies)
-            self.combat.build_turn_order()
+            self.combat = CombatEngine()
+            self.combat.build_turn_order(self.combat_states, self.combat_enemies)
             self.status.text = "Encounter started!"
             self._log("combat", "encounter started")
         except Exception as exc:
@@ -448,26 +444,26 @@ class RpgRoot(BoxLayout):
         self._render_combat()
 
     def on_weapon_attack(self):
-        if self.combat is None:
+        if self.combat is None or not getattr(self, "combat_states", None) or not getattr(self, "combat_enemies", None):
             self.on_start_combat()
             return
         try:
-            actor = self.combat.combatants[0]
-            target = self.combat.enemies[0]
+            actor = self.combat_states[0]
+            target = self.combat_enemies[0]
             self.combat.resolve_party_weapon_attack(actor, target)
-            self.status.text = f"{actor.name} hit {target.name} ({target.hp} HP)"
-            self._log("combat", f"{actor.name} -> {target.name}")
+            self.status.text = f"{actor.character.name} hit {target.name} ({target.hp} HP)"
+            self._log("combat", f"{actor.character.name} -> {target.name}")
         except Exception as exc:
             self.status.text = f"Attack error: {exc}"
         self._render_combat()
 
     def on_enemy_turn(self):
-        if self.combat is None:
+        if self.combat is None or not getattr(self, "combat_states", None) or not getattr(self, "combat_enemies", None):
             self.status.text = "Start a fight first."
             return
         try:
-            self.combat.resolve_enemy_turn()
-            self.combat.tick_end_of_round()
+            self.combat.resolve_enemy_turn(self.combat_enemies[0], self.combat_states)
+            self.combat.tick_end_of_round(self.combat_states)
             self.status.text = "Enemy turn resolved."
             self._log("combat", "enemy turn")
         except Exception as exc:
