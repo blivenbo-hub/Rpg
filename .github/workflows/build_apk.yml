@@ -24,6 +24,10 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
+      - name: Expose sdkmanager for Buildozer
+        run: |
+          mkdir -p "$ANDROID_SDK_ROOT/tools/bin"
+          ln -sf "$(command -v sdkmanager)" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
       - name: Install Buildozer dependencies
         run: |
           sudo apt-get update
