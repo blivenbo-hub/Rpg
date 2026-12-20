@@ -8,7 +8,7 @@ from kivy.uix.scrollview import ScrollView
 
 
 class TopBar(BoxLayout):
-    def __init__(self, on_save, on_load_catchup, on_grant_xp, **kwargs):
+    def __init__(self, on_create_party, on_save, on_load_catchup, on_grant_xp, **kwargs):
         super().__init__(
             orientation="horizontal",
             size_hint_y=None,
@@ -18,6 +18,7 @@ class TopBar(BoxLayout):
             **kwargs,
         )
         for text, cb in (
+            ("New Party", on_create_party),
             ("Save Party", on_save),
             ("Load / Catch Up", on_load_catchup),
             ("Grant XP", on_grant_xp),
