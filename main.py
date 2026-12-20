@@ -1,3 +1,60 @@
+import os, sys, time, traceback
+
+def _crash_log_paths():
+
+    candidates = []
+
+    for env_key in ("ANDROID_ARGUMENT", "P4A_APK_ROOT"):
+
+        val = os.environ.get(env_key)
+
+        if val:
+
+            candidates.append(os.path.join(val, "pocketparty_crash.txt"))
+
+    candidates.append("/storage/emulated/0/Download/pocketparty_crash.txt")
+
+    candidates.append(os.path.join(os.getcwd(), "pocketparty_crash.txt"))
+
+    return candidates
+
+def _write_crash_log(exc_type, exc_val, exc_tb):
+
+    text = "".join(traceback.format_exception(exc_type, exc_val, exc_tb))
+
+    header = f"timestamp={time.time()}\nargv={sys.argv}\n"
+
+    for path in _crash_log_paths():
+
+        try:
+
+            parent = os.path.dirname(path)
+
+            if parent:
+
+                os.makedirs(parent, exist_ok=True)
+
+            with open(path, "a", encoding="utf-8") as fh:
+
+                fh.write(header + text + "\n---\n")
+
+                fh.flush()
+
+                break
+
+        except OSError:
+
+            continue
+
+def _excepthook(exc_type, exc_val, exc_tb):
+
+    _write_crash_log(exc_type, exc_val, exc_tb)
+
+    sys.__excepthook__(exc_type, exc_val, exc_tb)
+
+sys.excepthook = _excepthook
+
+
 import os
 import time
 import traceback
@@ -429,4 +486,5 @@ class RpgApkApp(App):
 
 
 if __name__ == "__main__":
+    _write_crash_log(RuntimeError("BOOT_MARKER"), RuntimeError("entered __main__"), None)
     RpgApkApp().run()
