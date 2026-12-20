@@ -26,8 +26,6 @@ jobs:
         env:
           ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
           ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
-          ANDROIDAPI: "34"
-          ANDROIDMINAPI: "24"
         run: |
           set -euo pipefail
           SDK_DST="/home/runner/.buildozer/android/platform/android-sdk"
@@ -43,11 +41,28 @@ jobs:
             base="$(basename "$p")"
             [ ! -e "$SDK_DST/platforms/$base" ] && ln -s "$p" "$SDK_DST/platforms/$base"
           done
-          printf '#!/usr/bin/env bash\nif [[ "$*" == *"--list"* ]]; then\n  printf "Available Packages:\\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\\n  platforms;android-34 | 2 | Android SDK Platform 34\\n"\nfi\nexit 0\n' > "$SDK_DST/tools/bin/sdkmanager"
+          printf '#!/usr/bin/env bash\nif [[ "$*" == *"--list"* ]]; then\n  printf "Available Packages:\\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\\n  platforms;android-33 | 3 | Android SDK Platform 33\\n  platforms;android-34 | 2 | Android SDK Platform 34\\n"\nfi\nexit 0\n' > "$SDK_DST/tools/bin/sdkmanager"
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
-          buildozer -v android debug 2>&1 | tee buildozer.out | tail -n 150
+          set +e
+          buildozer -v android debug > buildozer.out 2>&1
+          RC=$?
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            echo "=== FIRST/LAST ERROR LINES ==="
+            grep -inE "error:|exception|failed|no such file|undefined reference|clang:|ld\.lld" buildozer.out | tail -n 80 || true
+            echo "=== TAIL 80 ==="
+            tail -n 80 buildozer.out || true
+            exit "$RC"
+          fi
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: rpg-apk
           path: bin/*.apk
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildozer-log
+          path: buildozer.out
