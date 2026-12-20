@@ -39,36 +39,42 @@ jobs:
               ln -s "$SDK_SRC/$d" "$SDK_DST/$d"
             fi
           done
-          for p in "$SDK_SRC/platforms/"*; do
-            [ -e "$p" ] || continue
-            base="$(basename "$p")"
-            [ ! -e "$SDK_DST/platforms/$base" ] && ln -s "$p" "$SDK_DST/platforms/$base"
+          for plat in "$SDK_SRC/platforms/"*; do
+            [ -e "$plat" ] || continue
+            base="$(basename "$plat")"
+            [ ! -e "$SDK_DST/platforms/$base" ] && ln -s "$plat" "$SDK_DST/platforms/$base"
           done
-          printf '#!/usr/bin/env bash\nif [[ "$*" == *"--list"* ]]; then\n  printf "Available Packages:\\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\\n  platforms;android-34 | 2 | Android SDK Platform 34\\n"\nfi\nexit 0\n' > "$SDK_DST/tools/bin/sdkmanager"
+          cat << 'SDKMGR' > "$SDK_DST/tools/bin/sdkmanager"
+          #!/usr/bin/env bash
+          if [[ "$*" == *"--list"* ]]; then
+            printf 'Available Packages:\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\n  platforms;android-34 | 2 | Android SDK Platform 34\n'
+          fi
+          exit 0
+          SDKMGR
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
-          set +e
-            sudo tee /usr/local/bin/autoreconf >/dev/null << 'WRAP'
-            #!/usr/bin/env bash
-            set -euo pipefail
-            case "${*:-}" in *--version*|*--help*) exec /usr/bin/autoreconf "$@" ;; esac
-            if [ ! -f configure.ac ] && [ ! -f configure.in ]; then exit 0; fi
-            export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
-            if command -v libtoolize >/dev/null 2>&1; then libtoolize --copy --force --quiet || true; fi
-            exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
-            WRAP
-            sudo chmod +x /usr/local/bin/autoreconf
-            #!/usr/bin/env bash
-            set -euo pipefail
-            export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
-            if [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then
-              libtoolize --copy --force --quiet || true
-            fi
-            exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
-            AUTORECONF_EOF
-          sudo chmod +x /usr/local/bin/autoreconf
+          python3 - << 'PY' > /tmp/autoreconf_wrapper.sh
+          import os
+          script = '''#!/usr/bin/env bash
+          set -euo pipefail
+          case "${*:-}" in
+            *--version*|*--help*) exec /usr/bin/autoreconf "$@" ;;
+          esac
+          if [ ! -f configure.ac ] && [ ! -f configure.in ]; then
+            exit 0
+          fi
+          export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+          if command -v libtoolize >/dev/null 2>&1; then
+            libtoolize --copy --force --quiet || true
+          fi
+          exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
+          '''
+          print(script.lstrip())
+          PY
+          sudo install -m 0755 /tmp/autoreconf_wrapper.sh /usr/local/bin/autoreconf
           which autoreconf
           unset ANDROIDAPI ANDROIDMINAPI
+          set +e
           ANDROIDAPI=34 ANDROIDMINAPI=24 buildozer -v android debug > buildozer.out 2>&1
           RC=$?
           set -e
