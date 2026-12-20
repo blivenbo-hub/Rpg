@@ -48,7 +48,7 @@ jobs:
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
           set +e
-            printf '%s\n' '#!/usr/bin/env bash' 'set -euo pipefail' 'export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"' 'if [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then libtoolize --copy --force --quiet || true; fi' 'exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"' | sudo tee /usr/local/bin/autoreconf >/dev/null'
+            printf '%s' 'IyEvdXNyL2Jpbi9lbnYgYmFzaApzZXQgLWV1byBwaXBlZmFpbApleHBvcnQgQUNMT0NBTF9QQVRIPSIvdXNyL3NoYXJlL2FjbG9jYWwke0FDTE9DQUxfUEFUSDorOiRBQ0xPQ0FMX1BBVEh9IgppZiBbIC1mIGNvbmZpZ3VyZS5hYyBdICYmIGNvbW1hbmQgLXYgbGlidG9vbGl6ZSA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICBsaWJ0b29saXplIC0tY29weSAtLWZvcmNlIC0tcXVpZXQgfHwgdHJ1ZQpmaQpleGVjIC91c3IvYmluL2F1dG9yZWNvbmYgLUkgL3Vzci9zaGFyZS9hY2xvY2FsICIkQCIK' | base64 -d | sudo tee /usr/local/bin/autoreconf >/dev/null'
             #!/usr/bin/env bash
             set -euo pipefail
             export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
