@@ -6,7 +6,6 @@ from typing import Any, List, Optional
 
 from rpg_combat import CombatEngine, CombatantState, EnemyCombatant
 from rpg_core import ClassName, Quest, QuestType, Rarity
-from rpg_economy import build_shop_catalog, buy_item, sell_item
 from rpg_engine import GameEngine
 from rpg_equipment import MaterialSpec, execute_crafting
 from rpg_party_factory import MemberCreationSpec
@@ -212,7 +211,9 @@ class GameRuntime:
             pass
         board = getattr(self.party, "quest_board", [])
         if not board and hasattr(self.party, "quest_board"):
-            q = _make_quest("Clear Causeway Patrol", QuestType.BOUNTY if hasattr(QuestType, "BOUNTY") else next(iter(QuestType)), "q_patrol")
+            q = (
+                _make_quest("Clear Causeway Patrol", getattr(QuestType, "BOUNTY", None) if hasattr(QuestType, "BOUNTY") else next(iter(QuestType)), "q_patrol")
+            )
             board.append(q)
         self.log("board", f"Board has {len(board)} quests")
         return [f"Board ({len(board)}):"] + [f"- {getattr(q, 'title', q)}" for q in board[:8]]
@@ -221,7 +222,9 @@ class GameRuntime:
         if self.party is None:
             return ["Create or load a party first."]
         inv = getattr(self.party, "inventory", [])
-        avg_lvl = max(1, round(sum(m.level for m in self.party.members) / max(1, len(self.party.members))))
+        avg_lvl = (
+            max(1, round(sum(m.level for m in self.party.members) / max(1, len(self.party.members))))
+        )
         if not self.shop_catalog:
             try:
                 self.shop_catalog = build_shop_catalog(inv, avg_lvl)
@@ -286,7 +289,9 @@ class GameRuntime:
             elif hasattr(s, "investigate_clue"):
                 out = s.investigate_clue("ledger")
             elif hasattr(s, "speak"):
-                opt = DialogueOption("Ask about ruins", "clue") if inspect.signature(s.speak).parameters else None
+                opt = (
+                    DialogueOption("Ask about ruins", "clue") if inspect.signature(s.speak).parameters else None
+                )
                 out = s.speak(opt) if opt is not None else s.speak()
             else:
                 out = repr(s)

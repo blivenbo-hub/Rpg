@@ -1,12 +1,17 @@
-from collections import deque
-from kivy.clock import Clock
-from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 
 
+from kivy.uix.gridlayout import GridLayout
+from kivy.uix.popup import Popup
+from kivy.uix.spinner import Spinner
+from kivy.uix.textinput import TextInput
+
+
+from kivy.clock import Clock
+from kivy.metrics import dp
 class TopBar(BoxLayout):
     def __init__(self, on_save, on_load_catchup, on_grant_xp, **kwargs):
         super().__init__(
@@ -55,7 +60,6 @@ class LogPanel(ScrollView):
         maxlen = self._lines.maxlen
         self._lines.clear()
         if maxlen is not None:
-            from collections import deque
             self._lines = deque(maxlen=maxlen)
         self._label.text = ""
         for line in lines:
@@ -67,19 +71,13 @@ class LogPanel(ScrollView):
         Clock.schedule_once(lambda _dt: setattr(self, "scroll_y", 0), 0)
 
 
-from kivy.uix.gridlayout import GridLayout
-from kivy.uix.popup import Popup
-from kivy.uix.spinner import Spinner
-from kivy.uix.textinput import TextInput
-
-
 class PartyCreatorPopup(Popup):
-    STATS = ("strength", "dexterity", "charisma", "intelligence", "wisdom")
+    STATS = "strength", "dexterity", "charisma", "intelligence", "wisdom"
 
     def __init__(self, initial_specs, races, classes, on_confirm, **kwargs):
         super().__init__(
             title="Create Party",
-            size_hint=(0.96, 0.9),
+            size_hint= 0.96, 0.9,
             auto_dismiss=False,
             **kwargs,
         )
@@ -179,12 +177,14 @@ class PartyCreatorPopup(Popup):
     def _load_slot(self, idx: int):
         self.slot_idx = idx
         for i, btn in enumerate(self._slot_btns):
-            btn.disabled = (i == idx)
+            btn.disabled = i == idx
         cur = self.specs[idx]
         self.name_input.text = cur["name"]
         self.race_spinner.text = cur["race"] if cur["race"] in self.races else self.races[0]
         self.gender_spinner.text = cur["gender"] if cur["gender"] in ("M", "F", "NB") else "M"
-        self.class_spinner.text = cur["char_class"] if cur["char_class"] in self.classes else self.classes[0]
+        self.class_spinner.text = (
+            cur["char_class"] if cur["char_class"] in self.classes else self.classes[0]
+        )
         self._refresh_stats()
 
     def _refresh_stats(self):
