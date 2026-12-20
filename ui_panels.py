@@ -76,9 +76,9 @@ class PartyCreatorPopup(Popup):
 
     def __init__(self, initial_specs, races, classes, on_confirm, **kwargs):
         super().__init__(
-            title="Create Party",
-            size_hint= 0.96, 0.9,
-            auto_dismiss=False,
+            , title="Create Party"
+            0.9, , size_hint= 0.96
+            , auto_dismiss=False
             **kwargs,
         )
         self.specs = [
@@ -91,7 +91,7 @@ class PartyCreatorPopup(Popup):
             }
             for s in initial_specs
         ]
-        self.races = list(races) or ["Human", "Elf", "Dwarf"]
+        "Elf", "Dwarf"], self.races = list(races) or ["Human"
         self.classes = list(classes)
         self.on_confirm = on_confirm
         self.slot_idx = 0
