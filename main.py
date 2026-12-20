@@ -3,12 +3,21 @@ import time
 from kivy.app import App
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.button import Button
 from kivy.uix.label import Label
 
+from rpg_combat import CombatEngine, CombatantState, EnemyCombatant
 from rpg_core import ClassName
 from rpg_engine import GameEngine
+from rpg_equipment import MaterialSpec, execute_crafting
 from rpg_party_factory import MemberCreationSpec
-from ui_panels import LogPanel, TopBar
+from rpg_quests_flows import (
+    DialogueOption,
+    start_interpersonal_session,
+    start_puzzle_session,
+    start_search_session,
+)
+from ui_panels import LogPanel, ModeTabs, TopBar
 
 
 def _default_specs():
@@ -37,37 +46,49 @@ class RpgRoot(BoxLayout):
         super().__init__(
             orientation="vertical",
             padding=[dp(8), dp(36), dp(8), dp(12)],
-            spacing=dp(8),
+            spacing=dp(6),
             **kwargs,
         )
         self.engine = engine
         self.current_key = None
+        self.active_party = None
+        self.combat = None
+        self.quest_session = None
+        self.mode = "Party"
         self._busy = False
         self._last_action_ts = 0.0
 
         self.top_bar = TopBar(
-            on_save=self.on_create_party,
+            on_create_party=self.on_create_party,
+            on_save=self.on_save_party,
             on_load_catchup=self.on_load_party,
             on_grant_xp=self.on_grant_xp,
         )
         self.add_widget(self.top_bar)
 
+        self.tabs = ModeTabs(on_select=self.switch_mode)
+        self.add_widget(self.tabs)
+
         self.status = Label(
-            text="Ready.",
+            text="Ready — tap New Party or Load/Sync.",
             size_hint_y=None,
             height=dp(36),
-            font_size=dp(14),
+            font_size=dp(13),
             halign="left",
             valign="middle",
         )
         self.status.bind(size=lambda inst, val: setattr(inst, "text_size", (val[0] - dp(6), val[1])))
         self.add_widget(self.status)
 
-        self.log_panel = LogPanel(max_lines=120)
-        self.add_widget(self.log_panel)
-        self._refresh_log()
+        self.action_bar = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(6))
+        self.add_widget(self.action_bar)
 
-    def _can_run(self, cooldown: float = 0.75) -> bool:
+        self.panel = LogPanel(max_lines=140)
+        self.add_widget(self.panel)
+
+        self.switch_mode("Party")
+
+    def _can_run(self, cooldown: float = 0.35) -> bool:
         now = time.monotonic()
         if self._busy or (now - self._last_action_ts) < cooldown:
             return False
@@ -75,15 +96,94 @@ class RpgRoot(BoxLayout):
         self._last_action_ts = now
         return True
 
-    def _append_log(self, line: str):
-        self.engine.telemetry.log("ui", line)
-        self._refresh_log()
+    def _log(self, tag: str, msg: str):
+        self.engine.telemetry.log(tag, msg)
+        if self.mode == "Log":
+            self._render_log()
 
-    def _refresh_log(self):
-        lines = [f"[{r.tag}] {r.message}" for r in self.engine.telemetry.recent(40)]
-        self.log_panel._lines.clear()
-        self.log_panel._lines.extend(lines if lines else ["No events yet."])
-        self.log_panel._label.text = "\n".join(self.log_panel._lines)
+    def _ensure_party(self):
+        if self.active_party is not None:
+            return self.active_party
+        parties = self.engine.list_parties()
+        if not parties:
+            return None
+        key = self.current_key or parties[0][0]
+        party, _ = self.engine.load_and_catch_up(key)
+        self.current_key = party.party_id
+        self.active_party = party
+        return party
+
+    def switch_mode(self, mode: str):
+        self.mode = mode
+        self.tabs.set_active(mode)
+        self.action_bar.clear_widgets()
+
+        if mode == "Party":
+            actions = (
+                ("Roster", self._render_party),
+                ("Craft", self.on_craft_action),
+                ("Saves", self.on_list_saves),
+            )
+        elif mode == "Quests":
+            actions = (
+                ("Puzzle", self.on_start_puzzle),
+                ("Search", self.on_start_search),
+                ("Talk", self.on_start_talk),
+            )
+        elif mode == "Combat":
+            actions = (
+                ("Start Fight", self.on_start_combat),
+                ("Weapon Atk", self.on_weapon_attack),
+                ("Enemy Turn", self.on_enemy_turn),
+            )
+        else:
+            actions = (("Clear View", lambda: self.panel.set_lines([])),)
+
+        for label, fn in actions:
+            b = Button(text=label, font_size=dp(12))
+            b.bind(on_release=lambda _, f=fn: f())
+            self.action_bar.add_widget(b)
+
+        if mode == "Party":
+            self._render_party()
+        elif mode == "Quests":
+            self._render_quests()
+        elif mode == "Combat":
+            self._render_combat()
+        else:
+            self._render_log()
+
+    def _render_party(self):
+        party = self._ensure_party()
+        if not party:
+            self.panel.set_lines(["No party loaded. Tap 'New Party' in the top bar."])
+            return
+        silver = getattr(getattr(party, "wallet", None), "silver", 0)
+        lines = [f"Party: {party.party_id} | Silver: {silver}"]
+        for m in party.members:
+            lines.append(f"- {m.name} ({m.char_class.value}) L{m.level} XP:{m.xp}")
+        self.panel.set_lines(lines)
+
+    def _render_quests(self):
+        if self.quest_session is None:
+            self.panel.set_lines(["No active quest session. Tap Puzzle, Search, or Talk."])
+            return
+        self.panel.set_lines([f"Active session: {type(self.quest_session).__name__}", repr(self.quest_session)])
+
+    def _render_combat(self):
+        if self.combat is None:
+            self.panel.set_lines(["No active encounter. Tap 'Start Fight'."])
+            return
+        lines = [f"Round {getattr(self.combat, 'round_num', 1)}"]
+        for c in getattr(self.combat, "combatants", []):
+            lines.append(f"- {c.name}: HP {c.hp}/{c.max_hp}")
+        for e in getattr(self.combat, "enemies", []):
+            lines.append(f"! {e.name}: HP {e.hp}/{e.max_hp}")
+        self.panel.set_lines(lines or [repr(self.combat)])
+
+    def _render_log(self):
+        lines = [f"[{r.tag}] {r.message}" for r in self.engine.telemetry.recent(60)]
+        self.panel.set_lines(lines)
 
     def on_create_party(self):
         if not self._can_run():
@@ -91,8 +191,26 @@ class RpgRoot(BoxLayout):
         try:
             party, action = self.engine.create_and_save_party(_default_specs())
             self.current_key = party.party_id
+            self.active_party = party
+            self.combat = None
             self.status.text = f"Party {action}: {len(self.engine.list_parties())} saved"
-            self._append_log(f"{action} roster {self.current_key}")
+            self._log("ui", f"{action} roster {self.current_key}")
+            if self.mode == "Party":
+                self._render_party()
+        finally:
+            self._busy = False
+
+    def on_save_party(self):
+        if not self._can_run():
+            return
+        try:
+            party = self._ensure_party()
+            if not party:
+                self.status.text = "Nothing to save yet."
+                return
+            self.engine.save_manager.save_party(party)
+            self.status.text = f"Saved {party.party_id}"
+            self._log("save", f"saved {party.party_id}")
         finally:
             self._busy = False
 
@@ -107,8 +225,10 @@ class RpgRoot(BoxLayout):
             key = self.current_key or parties[0][0]
             party, report = self.engine.load_and_catch_up(key)
             self.current_key = party.party_id
+            self.active_party = party
             self.status.text = f"Loaded {key} | ticks={report.ticks_simulated}"
-            self._append_log(f"Offline +{report.xp_gained} XP, +{report.silver_gained} silver")
+            self._log("offline", f"+{report.xp_gained} XP, +{report.silver_gained} silver")
+            self.switch_mode(self.mode)
         finally:
             self._busy = False
 
@@ -116,18 +236,116 @@ class RpgRoot(BoxLayout):
         if not self._can_run():
             return
         try:
-            parties = self.engine.list_parties()
-            if not parties:
+            party = self._ensure_party()
+            if not party:
                 self.status.text = "Create or load a party first."
                 return
-            key = self.current_key or parties[0][0]
-            party, _ = self.engine.load_and_catch_up(key)
             self.engine.grant_xp_and_save(party, 120)
             lvls = ", ".join(f"{m.name}:L{m.level}" for m in party.members)
             self.status.text = lvls
-            self._append_log(f"Granted 120 XP -> {lvls}")
+            self._log("xp", f"+120 XP -> {lvls}")
+            if self.mode == "Party":
+                self._render_party()
         finally:
             self._busy = False
+
+    def on_list_saves(self):
+        saves = self.engine.list_parties()
+        self.panel.set_lines([f"Saved keys ({len(saves)}):"] + [str(s) for s in saves])
+
+    def on_craft_action(self):
+        party = self._ensure_party()
+        if not party:
+            self.status.text = "Create or load a party first."
+            return
+        try:
+            res = self.engine.craft_and_progress(party, "potion")
+            self.status.text = f"Crafted: {res}"
+            self._log("craft", str(res))
+        except Exception as exc:
+            try:
+                res = execute_crafting(party, [MaterialSpec("herb", 1)])
+                self.status.text = f"Crafted: {res}"
+                self._log("craft", str(res))
+            except Exception as exc2:
+                self.status.text = f"Craft error: {exc2}"
+                self._log("craft", f"{exc} / {exc2}")
+        self._render_party()
+
+    def on_start_puzzle(self):
+        try:
+            self.quest_session = start_puzzle_session("ruin_gate", ["sun", "moon"])
+            self.status.text = "Started puzzle session."
+            self._log("quest", "puzzle started")
+        except Exception as exc:
+            self.status.text = f"Puzzle unavailable: {exc}"
+        self._render_quests()
+
+    def on_start_search(self):
+        try:
+            self.quest_session = start_search_session("watchtower", ["ledger", "key"])
+            self.status.text = "Started search session."
+            self._log("quest", "search started")
+        except Exception as exc:
+            self.status.text = f"Search unavailable: {exc}"
+        self._render_quests()
+
+    def on_start_talk(self):
+        try:
+            opts = [DialogueOption("Ask about ruins", "clue"), DialogueOption("Trade", "shop")]
+            self.quest_session = start_interpersonal_session("guard", opts)
+            self.status.text = "Started dialogue session."
+            self._log("quest", "dialogue started")
+        except Exception as exc:
+            self.status.text = f"Dialogue unavailable: {exc}"
+        self._render_quests()
+
+    def on_start_combat(self):
+        party = self._ensure_party()
+        if not party:
+            self.status.text = "Create or load a party first."
+            return
+        try:
+            combatants = [
+                CombatantState(name=m.name, hp=40 + m.level * 10, max_hp=40 + m.level * 10, speed=10 + m.level)
+                for m in party.members
+            ]
+            enemies = [EnemyCombatant(name="Ash Stalker", hp=90, max_hp=90, speed=9, power=12)]
+            self.combat = CombatEngine(combatants, enemies)
+            self.combat.build_turn_order()
+            self.status.text = "Encounter started!"
+            self._log("combat", "encounter started")
+        except Exception as exc:
+            self.status.text = f"Combat init error: {exc}"
+            self._log("combat", str(exc))
+        self._render_combat()
+
+    def on_weapon_attack(self):
+        if self.combat is None:
+            self.on_start_combat()
+            return
+        try:
+            actor = self.combat.combatants[0]
+            target = self.combat.enemies[0]
+            self.combat.resolve_party_weapon_attack(actor, target)
+            self.status.text = f"{actor.name} hit {target.name} ({target.hp} HP)"
+            self._log("combat", f"{actor.name} -> {target.name}")
+        except Exception as exc:
+            self.status.text = f"Attack error: {exc}"
+        self._render_combat()
+
+    def on_enemy_turn(self):
+        if self.combat is None:
+            self.status.text = "Start a fight first."
+            return
+        try:
+            self.combat.resolve_enemy_turn()
+            self.combat.tick_end_of_round()
+            self.status.text = "Enemy turn resolved."
+            self._log("combat", "enemy turn")
+        except Exception as exc:
+            self.status.text = f"Enemy turn error: {exc}"
+        self._render_combat()
 
 
 class RpgApkApp(App):
