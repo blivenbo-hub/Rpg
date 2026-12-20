@@ -18,5 +18,7 @@ android.api = 34
 android.minapi = 24
 android.sdk = 34
 android.ndk = 27.3.13750724
+android.sdk_path = /usr/local/lib/android/sdk
+android.ndk_path = /usr/local/lib/android/sdk/ndk/27.3.13750724
 android.archs = arm64-v8a
 android.accept_sdk_license = True

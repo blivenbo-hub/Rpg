@@ -22,24 +22,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
           python3 -m pip install --upgrade --break-system-packages pip wheel setuptools cython buildozer
-      - name: Prepare Android SDK and build APK
+      - name: Build Android APK
         env:
-          ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
-          ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
           ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.3.13750724
         run: |
           set -euo pipefail
-          SDK_DIR="/home/runner/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK_DIR"
-          if [ -d /usr/local/lib/android/sdk/platforms/android-34 ]; then
-            mkdir -p "$SDK_DIR/platforms"
-            ln -sfn /usr/local/lib/android/sdk/platforms/android-34 "$SDK_DIR/platforms/android-34"
-          fi
-          if [ -d /usr/local/lib/android/sdk/build-tools ]; then
-            ln -sfn /usr/local/lib/android/sdk/build-tools "$SDK_DIR/build-tools"
-          fi
-          if [ -d /usr/local/lib/android/sdk/platform-tools ]; then
-            ln -sfn /usr/local/lib/android/sdk/platform-tools "$SDK_DIR/platform-tools"
+          SDK_TARGET="/home/runner/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_TARGET/tools/bin"
+          REAL_SDKMANAGER="$(find /usr/local/lib/android/sdk -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$REAL_SDKMANAGER" ] && [ ! -e "$SDK_TARGET/tools/bin/sdkmanager" ]; then
+            ln -s "$REAL_SDKMANAGER" "$SDK_TARGET/tools/bin/sdkmanager"
           fi
           buildozer android debug
       - name: Upload APK
