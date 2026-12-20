@@ -1,13 +1,14 @@
 import os
 import time
+import traceback
 from kivy.app import App
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
+from kivy.uix.scrollview import ScrollView
 
 from rpg_combat import CombatEngine, CombatantState, EnemyCombatant
-from rpg_core import ClassName
 from rpg_engine import GameEngine
 from rpg_equipment import MaterialSpec, execute_crafting
 from rpg_party_factory import MemberCreationSpec
@@ -17,7 +18,9 @@ from rpg_quests_flows import (
     start_puzzle_session,
     start_search_session,
 )
-from ui_panels import LogPanel, ModeTabs, TopBar
+from game_runtime import ADVENTURE_NODES, GameRuntime, default_party_specs
+from rpg_core import ClassName
+from ui_panels import LogPanel, ModeTabs, PartyCreatorPopup, TopBar
 
 
 def _default_specs():
@@ -41,6 +44,22 @@ def _default_specs():
     ]
 
 
+class CrashScreen(ScrollView):
+    def __init__(self, tb_text: str, **kwargs):
+        super().__init__(do_scroll_x=False, **kwargs)
+        lbl = Label(
+            text=tb_text,
+            font_size=dp(12),
+            size_hint_y=None,
+            halign="left",
+            valign="top",
+            padding=[dp(12), dp(36)],
+        )
+        lbl.bind(width=lambda w, val: setattr(w, "text_size", (val, None)))
+        lbl.bind(texture_size=lambda w, val: setattr(w, "height", val[1]))
+        self.add_widget(lbl)
+
+
 class RpgRoot(BoxLayout):
     def __init__(self, engine: GameEngine, **kwargs):
         super().__init__(
@@ -59,7 +78,7 @@ class RpgRoot(BoxLayout):
         self._last_action_ts = 0.0
 
         self.top_bar = TopBar(
-            on_create_party=self.on_create_party,
+            on_create_party=self.open_party_creator,
             on_save=self.on_save_party,
             on_load_catchup=self.on_load_party,
             on_grant_xp=self.on_grant_xp,
@@ -97,7 +116,9 @@ class RpgRoot(BoxLayout):
         return True
 
     def _log(self, tag: str, msg: str):
-        self.engine.telemetry.log(tag, msg)
+        telemetry = getattr(self.engine, "telemetry", None)
+        if telemetry is not None and hasattr(telemetry, "log"):
+            telemetry.log(tag, msg)
         if self.mode == "Log":
             self._render_log()
 
@@ -112,6 +133,18 @@ class RpgRoot(BoxLayout):
         self.current_key = party.party_id
         self.active_party = party
         return party
+
+    def _persist_party(self, party) -> bool:
+        for attr in ("save_manager", "saver", "storage", "saves"):
+            mgr = getattr(self.engine, attr, None)
+            if mgr is not None and callable(getattr(mgr, "save_party", None)):
+                mgr.save_party(party)
+                return True
+        fn = getattr(self.engine, "save_party", None)
+        if callable(fn):
+            fn(party)
+            return True
+        return False
 
     def switch_mode(self, mode: str):
         self.mode = mode
@@ -182,8 +215,42 @@ class RpgRoot(BoxLayout):
         self.panel.set_lines(lines or [repr(self.combat)])
 
     def _render_log(self):
-        lines = [f"[{r.tag}] {r.message}" for r in self.engine.telemetry.recent(60)]
+        telemetry = getattr(self.engine, "telemetry", None)
+        if telemetry is None or not hasattr(telemetry, "recent"):
+            self.panel.set_lines(["No telemetry log available."])
+            return
+        lines = [f"[{r.tag}] {r.message}" for r in telemetry.recent(60)]
         self.panel.set_lines(lines)
+
+    def open_party_creator(self):
+        races = ["Human", "Elf", "Dwarf", "Halfling", "Orc"]
+        classes = [getattr(c, "value", c.name) for c in ClassName]
+
+        def _apply(rows):
+            if not self._can_run():
+                return
+            try:
+                from game_runtime import specs_from_dicts
+
+                specs = specs_from_dicts(rows)
+                party, action = self.engine.create_and_save_party(specs)
+                self.current_key = party.party_id
+                self.active_party = party
+                self.combat = None
+                self.status.text = f"Party {action}: {len(self.engine.list_parties())} saved"
+                self._log("ui", f"{action} roster {self.current_key}")
+                if self.mode == "Party":
+                    self._render_party()
+            finally:
+                self._busy = False
+
+        popup = PartyCreatorPopup(
+            initial_specs=default_party_specs(),
+            races=races,
+            classes=classes,
+            on_confirm=_apply,
+        )
+        popup.open()
 
     def on_create_party(self):
         if not self._can_run():
@@ -208,9 +275,12 @@ class RpgRoot(BoxLayout):
             if not party:
                 self.status.text = "Nothing to save yet."
                 return
-            self.engine.save_manager.save_party(party)
-            self.status.text = f"Saved {party.party_id}"
-            self._log("save", f"saved {party.party_id}")
+            if self._persist_party(party):
+                self.status.text = f"Saved {party.party_id}"
+                self._log("save", f"saved {party.party_id}")
+            else:
+                self.status.text = "Engine has no save_party hook; re-saving via XP/create."
+                self._log("save", "no save_manager hook on GameEngine")
         finally:
             self._busy = False
 
@@ -350,9 +420,12 @@ class RpgRoot(BoxLayout):
 
 class RpgApkApp(App):
     def build(self):
-        app_dir = self.user_data_dir if os.path.isdir(self.user_data_dir) else os.path.dirname(os.path.abspath(__file__))
-        save_path = os.path.join(app_dir, "parties.dat")
-        return RpgRoot(GameEngine(save_path=save_path))
+        try:
+            app_dir = self.user_data_dir if os.path.isdir(self.user_data_dir) else os.path.dirname(os.path.abspath(__file__))
+            save_path = os.path.join(app_dir, "parties.dat")
+            return RpgRoot(GameEngine(save_path=save_path))
+        except Exception:
+            return CrashScreen(traceback.format_exc())
 
 
 if __name__ == "__main__":
