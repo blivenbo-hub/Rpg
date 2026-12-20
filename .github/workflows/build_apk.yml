@@ -64,10 +64,14 @@ jobs:
             exit 0
           fi
           export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+          export ACLOCAL="aclocal -I /usr/share/aclocal"
           if command -v libtoolize >/dev/null 2>&1; then
             libtoolize --copy --force --quiet || true
           fi
-          exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
+          if [ -d m4 ] && ls /usr/share/aclocal/lt*.m4 /usr/share/aclocal/libtool.m4 >/dev/null 2>&1; then
+            cp -n /usr/share/aclocal/libtool.m4 /usr/share/aclocal/lt*.m4 m4/ 2>/dev/null || true
+          fi
+          exec /usr/bin/autoreconf -f -i -I /usr/share/aclocal -I m4 "$@"
           '''
           print(script.lstrip())
           PY
