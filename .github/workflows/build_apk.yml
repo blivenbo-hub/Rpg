@@ -21,6 +21,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf automake libtool libtool-bin m4 pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev patch lld clang
+          libtoolize --version
+          ls -la /usr/share/aclocal/libtool.m4 /usr/share/aclocal/ltoptions.m4
           python3 -m pip install --upgrade pip wheel setuptools cython buildozer
       - name: Stage SDK and build APK
         env:
@@ -46,6 +48,17 @@ jobs:
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
           set +e
+          sudo tee /usr/local/bin/autoreconf >/dev/null << 'AUTORECONF_EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+if [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then
+  libtoolize --copy --force --quiet || true
+fi
+exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
+AUTORECONF_EOF
+          sudo chmod +x /usr/local/bin/autoreconf
+          which autoreconf
           unset ANDROIDAPI ANDROIDMINAPI
           ANDROIDAPI=34 ANDROIDMINAPI=24 buildozer -v android debug > buildozer.out 2>&1
           RC=$?
