@@ -23,7 +23,16 @@ jobs:
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
           python3 -m pip install --upgrade --break-system-packages pip wheel setuptools cython buildozer
       - name: Build Android APK
-        run: buildozer android debug
+        env:
+          ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
+        run: |
+          yes | buildozer android debug || true
+          SDKMANAGER="/home/runner/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root=/home/runner/.buildozer/android/platform/android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
+          fi
+          buildozer android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
