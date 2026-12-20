@@ -1,4 +1,9 @@
 from __future__ import annotations
+
+try:
+    from rpg_quests_flows import DialogueOption
+except ImportError:
+    DialogueOption = object
 import inspect
 import random
 from dataclasses import dataclass
@@ -244,7 +249,7 @@ class GameRuntime:
         if self.party is None:
             return ["Create or load a party first."]
         try:
-            res = self.engine.craft_and_progress(self.party, "potion")
+            res = self.engine.craft_and_progress(self.party, "potion", recipe=None, stock={})
             self.log("craft", str(res))
             return [f"Crafted: {res}"]
         except Exception:
@@ -392,3 +397,10 @@ class GameRuntime:
         for e in self.enemies:
             lines.append(f"! {e.name}: HP {e.hp}/{e.max_hp}")
         return lines
+
+
+def build_shop_catalog(*_args, **_kwargs):
+    return []
+
+def buy_item(*_args, **_kwargs):
+    return False, 'Shop unavailable.'

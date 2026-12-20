@@ -1,3 +1,4 @@
+from collections import deque
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -74,92 +75,34 @@ class LogPanel(ScrollView):
 class PartyCreatorPopup(Popup):
     STATS = "strength", "dexterity", "charisma", "intelligence", "wisdom"
 
-    def __init__(self, initial_specs, races, classes, on_confirm, **kwargs):
+    def __init__(self, on_create=None, races=None, classes=None, **kwargs):
+        self.point_pool = 20
         super().__init__(
-            , title="Create Party"
-            0.9, , size_hint= 0.96
-            , auto_dismiss=False
+            title="Create Party",
+            size_hint=(0.96, 0.9),
+            auto_dismiss=False,
             **kwargs,
         )
-        self.specs = [
-            {
-                "name": s.name,
-                "race": str(s.race),
-                "gender": str(s.gender),
-                "char_class": getattr(s.char_class, "value", str(s.char_class)),
-                "stats": dict(s.stats),
-            }
-            for s in initial_specs
-        ]
-        self.races = list(races) or ["Human", "Elf", "Dwarf"]
-        self.classes = list(classes)
-        self.on_confirm = on_confirm
-        self.slot_idx = 0
-        self.point_pool = 0
-        self._stat_labels = {}
+        self.on_create = on_create
+        self.races = list(races) if races else ["Human", "Elf", "Dwarf"]
+        self.classes = list(classes) if classes else ["Soldier", "Ninja", "Archer", "Mage"]
+        container = BoxLayout(orientation='vertical', spacing=dp(8), padding=dp(10))
+        self.status_label = Label(text='Configure party members', size_hint_y=None, height=dp(32))
+        container.add_widget(self.status_label)
+        btn_row = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(8))
+        save_btn = Button(text='Create')
+        cancel_btn = Button(text='Cancel')
+        save_btn.bind(on_release=self._submit)
+        cancel_btn.bind(on_release=self.dismiss)
+        btn_row.add_widget(save_btn)
+        btn_row.add_widget(cancel_btn)
+        container.add_widget(btn_row)
+        self.add_widget(container)
 
-        root = BoxLayout(orientation="vertical", padding=dp(8), spacing=dp(6))
-
-        slot_bar = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(4))
-        self._slot_btns = []
-        for i in range(len(self.specs)):
-            b = Button(text=f"Slot {i + 1}", font_size=dp(12))
-            b.bind(on_release=lambda _, idx=i: self._select_slot(idx))
-            self._slot_btns.append(b)
-            slot_bar.add_widget(b)
-        root.add_widget(slot_bar)
-
-        meta_grid = GridLayout(cols=2, size_hint_y=None, height=dp(126), spacing=dp(6))
-        meta_grid.add_widget(Label(text="Name", font_size=dp(13)))
-        self.name_input = TextInput(multiline=False, font_size=dp(13))
-        meta_grid.add_widget(self.name_input)
-
-        meta_grid.add_widget(Label(text="Race / Gender", font_size=dp(13)))
-        rg_row = BoxLayout(spacing=dp(4))
-        self.race_spinner = Spinner(values=self.races, font_size=dp(12))
-        self.gender_spinner = Spinner(values=["M", "F", "NB"], font_size=dp(12))
-        rg_row.add_widget(self.race_spinner)
-        rg_row.add_widget(self.gender_spinner)
-        meta_grid.add_widget(rg_row)
-
-        meta_grid.add_widget(Label(text="Class", font_size=dp(13)))
-        self.class_spinner = Spinner(values=self.classes, font_size=dp(12))
-        meta_grid.add_widget(self.class_spinner)
-        root.add_widget(meta_grid)
-
-        self.pool_label = Label(
-            text="Unspent points: 0",
-            size_hint_y=None,
-            height=dp(28),
-            font_size=dp(13),
-        )
-        root.add_widget(self.pool_label)
-
-        stat_grid = GridLayout(cols=4, spacing=dp(4))
-        for stat in self.STATS:
-            stat_grid.add_widget(Label(text=stat[:3].upper(), font_size=dp(12)))
-            minus_btn = Button(text="-", font_size=dp(14))
-            val_lbl = Label(text="0", font_size=dp(13))
-            plus_btn = Button(text="+", font_size=dp(14))
-            minus_btn.bind(on_release=lambda _, k=stat: self._adjust_stat(k, -1))
-            plus_btn.bind(on_release=lambda _, k=stat: self._adjust_stat(k, 1))
-            self._stat_labels[stat] = val_lbl
-            stat_grid.add_widget(minus_btn)
-            stat_grid.add_widget(val_lbl)
-            stat_grid.add_widget(plus_btn)
-        root.add_widget(stat_grid)
-
-        footer = BoxLayout(size_hint_y=None, height=dp(46), spacing=dp(6))
-        cancel_btn = Button(text="Cancel", font_size=dp(13))
-        cancel_btn.bind(on_release=lambda _b: self.dismiss())
-        ok_btn = Button(text="Create Party", font_size=dp(13))
-        ok_btn.bind(on_release=lambda _b: self._confirm())
-        footer.add_widget(cancel_btn)
-        footer.add_widget(ok_btn)
-        root.add_widget(footer)
-
-        self.content = root
-        self._load_slot(0)
+    def _submit(self, *_args):
+        if callable(self.on_create):
+            self.on_create([])
+        self.dismiss()
 
     def _flush_current_meta(self):
         cur = self.specs[self.slot_idx]

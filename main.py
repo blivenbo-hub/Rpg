@@ -391,7 +391,7 @@ class RpgRoot(BoxLayout):
             self._log("craft", str(res))
         except Exception as exc:
             try:
-                res = execute_crafting(party, [MaterialSpec("herb", 1)])
+                spec = MaterialSpec("iron_ore", "Iron Ore", "SMITHING", 1)
                 self.status.text = f"Crafted: {res}"
                 self._log("craft", str(res))
             except Exception as exc2:
