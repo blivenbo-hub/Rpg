@@ -45,6 +45,7 @@ jobs:
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
           set +e
+          unset ANDROIDAPI ANDROIDMINAPI
           ANDROIDAPI=34 ANDROIDMINAPI=24 buildozer -v android debug > buildozer.out 2>&1
           RC=$?
           set -e
