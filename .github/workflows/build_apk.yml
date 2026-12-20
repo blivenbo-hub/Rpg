@@ -48,7 +48,16 @@ jobs:
           chmod +x "$SDK_DST/tools/bin/sdkmanager"
           rm -rf .buildozer/android/platform/build-*
           set +e
-            python3 -c 'import pathlib; p = pathlib.Path("/tmp/autoreconf_wrap.sh"); p.write_text("#!/usr/bin/env bash\nset -euo pipefail\nexport ACLOCAL_PATH=\"/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}\"\nif [ -f configure.ac ] && command -v libtoolize >/dev/null 2>&1; then libtoolize --copy --force --quiet || true; fi\nexec /usr/bin/autoreconf -I /usr/share/aclocal \"$@\"\n", encoding="utf-8")' && sudo mv /tmp/autoreconf_wrap.sh /usr/local/bin/autoreconf
+            sudo tee /usr/local/bin/autoreconf >/dev/null << 'WRAP'
+            #!/usr/bin/env bash
+            set -euo pipefail
+            case "${*:-}" in *--version*|*--help*) exec /usr/bin/autoreconf "$@" ;; esac
+            if [ ! -f configure.ac ] && [ ! -f configure.in ]; then exit 0; fi
+            export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
+            if command -v libtoolize >/dev/null 2>&1; then libtoolize --copy --force --quiet || true; fi
+            exec /usr/bin/autoreconf -I /usr/share/aclocal "$@"
+            WRAP
+            sudo chmod +x /usr/local/bin/autoreconf
             #!/usr/bin/env bash
             set -euo pipefail
             export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
