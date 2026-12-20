@@ -1,4 +1,7 @@
+import os
 import sys
+import time
+import traceback
 
 def _crash_log_paths():
 
@@ -139,7 +142,7 @@ class RpgRoot(BoxLayout):
         )
         self.add_widget(self.top_bar)
 
-        self.tabs = ModeTabs(on_select=self.switch_mode)
+        self.tabs = BoxLayout(on_select=self.switch_mode)
         self.add_widget(self.tabs)
 
         self.status = Label(
