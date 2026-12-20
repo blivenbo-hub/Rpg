@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -24,69 +24,10 @@ jobs:
           libtoolize --version
           ls -la /usr/share/aclocal/libtool.m4 /usr/share/aclocal/ltoptions.m4
           python3 -m pip install --upgrade pip wheel setuptools cython buildozer
-      - name: Stage SDK and build APK
-        env:
-          ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
-          ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
-          ACLOCAL_PATH: /usr/share/aclocal
+      - name: Build APK
         run: |
           set -euo pipefail
-          SDK_DST="/home/runner/.buildozer/android/platform/android-sdk"
-          SDK_SRC="/usr/local/lib/android/sdk"
-          mkdir -p "$SDK_DST/tools/bin" "$SDK_DST/platforms"
-          for d in build-tools platform-tools cmdline-tools licenses; do
-            if [ -e "$SDK_SRC/$d" ] && [ ! -e "$SDK_DST/$d" ]; then
-              ln -s "$SDK_SRC/$d" "$SDK_DST/$d"
-            fi
-          done
-          for plat in "$SDK_SRC/platforms/"*; do
-            [ -e "$plat" ] || continue
-            base="$(basename "$plat")"
-            [ ! -e "$SDK_DST/platforms/$base" ] && ln -s "$plat" "$SDK_DST/platforms/$base"
-          done
-          cat << 'SDKMGR' > "$SDK_DST/tools/bin/sdkmanager"
-          #!/usr/bin/env bash
-          if [[ "$*" == *"--list"* ]]; then
-            printf 'Available Packages:\n  build-tools;34.0.0 | 34.0.0 | Android SDK Build-Tools 34\n  platforms;android-34 | 2 | Android SDK Platform 34\n'
-          fi
-          exit 0
-          SDKMGR
-          chmod +x "$SDK_DST/tools/bin/sdkmanager"
-          rm -rf .buildozer/android/platform/build-*
-          python3 - << 'PY' > /tmp/autoreconf_wrapper.sh
-          import os
-          script = '''#!/usr/bin/env bash
-          set -euo pipefail
-          case "${*:-}" in
-            *--version*|*--help*) exec /usr/bin/autoreconf "$@" ;;
-          esac
-          if [ ! -f configure.ac ] && [ ! -f configure.in ]; then
-            exit 0
-          fi
-          export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
-          export ACLOCAL="aclocal -I /usr/share/aclocal"
-          if command -v libtoolize >/dev/null 2>&1; then
-            libtoolize --copy --force --quiet || true
-          fi
-          if [ -d m4 ] && ls /usr/share/aclocal/lt*.m4 /usr/share/aclocal/libtool.m4 >/dev/null 2>&1; then
-            cp -n /usr/share/aclocal/libtool.m4 /usr/share/aclocal/lt*.m4 m4/ 2>/dev/null || true
-          fi
-          exec /usr/bin/autoreconf -f -i -I /usr/share/aclocal -I m4 "$@"
-          '''
-          print(script.lstrip())
-          PY
-          sudo install -m 0755 /tmp/autoreconf_wrapper.sh /usr/local/bin/autoreconf
-          which autoreconf
-          unset ANDROIDAPI ANDROIDMINAPI
-          set +e
-          ANDROIDAPI=34 ANDROIDMINAPI=24 buildozer -v android debug > buildozer.out 2>&1
-          RC=$?
-          set -e
-          if [ "$RC" -ne 0 ]; then
-            grep -inE "error:|exception|failed|no such file|undefined reference|clang:|ld\.lld" buildozer.out | tail -n 80 || true
-            tail -n 60 buildozer.out || true
-            exit "$RC"
-          fi
+          buildozer -v android debug 2>&1 | tee buildozer.out
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v5
@@ -99,3 +40,4 @@ jobs:
         with:
           name: buildozer-log
           path: buildozer.out
+          if-no-files-found: ignore

@@ -18,5 +18,4 @@ android.ndk_path = /home/runner/.buildozer/android/platform/android-ndk-r28c
 [buildozer]
 log_level = 2
 warn_on_root = 1
-android.skip_update = 1
 android.accept_sdk_license = True
