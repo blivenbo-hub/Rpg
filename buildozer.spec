@@ -5,7 +5,7 @@ package.domain = org.example.rpg
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,dat
 version = 0.1.0
-requirements = python3,kivy
+requirements = python3==3.11.10,kivy
 orientation = portrait
 fullscreen = 0
 android.api = 34
