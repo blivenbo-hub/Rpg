@@ -10,12 +10,13 @@ orientation = portrait
 fullscreen = 0
 android.api = 34
 android.minapi = 24
-android.ndk = 28c
+android.ndk = 25b
 android.archs = arm64-v8a
 android.sdk_path = /home/runner/.buildozer/android/platform/android-sdk
-android.ndk_path = /home/runner/.buildozer/android/platform/android-ndk-r28c
+android.ndk_path = /home/runner/.buildozer/android/platform/android-ndk-r25b
 android.accept_sdk_license = True
 android.skip_update = 1
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
