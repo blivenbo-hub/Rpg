@@ -91,7 +91,7 @@ class PartyCreatorPopup(Popup):
             }
             for s in initial_specs
         ]
-        "Elf", "Dwarf"], self.races = list(races) or ["Human"
+        self.races = list(races) or ["Human", "Elf", "Dwarf"]
         self.classes = list(classes)
         self.on_confirm = on_confirm
         self.slot_idx = 0
