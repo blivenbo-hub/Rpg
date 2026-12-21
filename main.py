@@ -261,7 +261,8 @@ class RpgRoot(BoxLayout):
         silver = getattr(getattr(party, "wallet", None), "silver", 0)
         lines = [f"Party: {party.party_id} | Silver: {silver}"]
         for m in party.members:
-            lines.append(f"- {m.name} ({m.char_class.value}) L{m.level} XP:{m.xp}")
+            cls_name = getattr(m.char_class, 'value', m.char_class)
+            lines.append(f"- {m.name} ({cls_name}) L{m.level} XP:{m.xp}")
         self.panel.set_lines(lines)
 
     def _render_quests(self):
@@ -299,7 +300,8 @@ class RpgRoot(BoxLayout):
             try:
                 from game_runtime import specs_from_dicts
 
-                specs = specs_from_dicts(rows)
+                payload = rows if rows else default_party_specs()
+                specs = specs_from_dicts(payload)
                 party, action = self.engine.create_and_save_party(specs)
                 self.current_key = party.party_id
                 self.active_party = party
@@ -307,7 +309,15 @@ class RpgRoot(BoxLayout):
                 self.status.text = f"Party {action}: {len(self.engine.list_parties())} saved"
                 self._log("ui", f"{action} roster {self.current_key}")
                 if self.mode == "Party":
-                    self._render_party()
+                    try:
+                        self._render_party()
+                    except Exception as render_exc:
+                        self._log("ui", f"render error: {render_exc}")
+                        self.panel.set_lines([f"Saved {party.party_id}; render error: {render_exc}"])
+            except Exception as exc:
+                self.status.text = f"Create failed: {exc}"
+                self._log("ui", f"party create error: {exc}")
+                self.panel.set_lines([f"Party creation error: {exc}"])
             finally:
                 self._busy = False
 
