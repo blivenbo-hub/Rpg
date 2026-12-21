@@ -205,7 +205,17 @@ class RpgRoot(BoxLayout):
 
     def switch_mode(self, mode: str):
         self.mode = mode
-        self.tabs.set_active(mode)
+        tabs_setter = getattr(self.tabs, "set_active", None)
+        if callable(tabs_setter):
+            tabs_setter(mode)
+        else:
+            for child in getattr(self.tabs, "children", ()):
+                label = getattr(child, "text", None)
+                if label is not None:
+                    if hasattr(child, "state"):
+                        child.state = "down" if label == mode else "normal"
+                    if hasattr(child, "disabled"):
+                        child.disabled = (label == mode)
         self.action_bar.clear_widgets()
 
         if mode == "Party":
