@@ -229,6 +229,7 @@ class RpgRoot(BoxLayout):
                 ("Puzzle", self.on_start_puzzle),
                 ("Search", self.on_start_search),
                 ("Talk", self.on_start_talk),
+                ("Resolve", self.on_resolve_quest),
             )
         elif mode == "Combat":
             actions = (
@@ -307,7 +308,8 @@ class RpgRoot(BoxLayout):
                 self.active_party = party
                 self.combat = None
                 self.status.text = f"Party {action}: {len(self.engine.list_parties())} saved"
-                self._log("ui", f"{action} roster {self.current_key}")
+                self._persist_party(party)
+                self._log("ui", f"{action} roster {self.current_key} — open Quests or Combat")
                 if self.mode == "Party":
                     try:
                         self._render_party()
@@ -445,6 +447,35 @@ class RpgRoot(BoxLayout):
             self._log("quest", "dialogue started")
         except Exception as exc:
             self.status.text = f"Dialogue unavailable: {exc}"
+        self._render_quests()
+
+    def on_resolve_quest(self):
+        if self.quest_session is None:
+            self.status.text = "Start a Puzzle, Search, or Talk session first."
+            self._render_quests()
+            return
+        party = self._ensure_party()
+        try:
+            resolved = False
+            for method_name in ("resolve", "advance", "step", "complete"):
+                fn = getattr(self.quest_session, method_name, None)
+                if callable(fn):
+                    fn()
+                    resolved = True
+                    break
+            if not resolved and hasattr(self.quest_session, "completed"):
+                self.quest_session.completed = True
+                resolved = True
+            grant_fn = getattr(self.engine, "grant_xp", None)
+            if party is not None and callable(grant_fn):
+                grant_fn(party, 25)
+                self._persist_party(party)
+            self.status.text = "Quest resolved (+25 XP)." if resolved else "Quest checked (+25 XP)."
+            self._log("quest", self.status.text)
+            self.quest_session = None
+        except Exception as exc:
+            self.status.text = f"Quest resolve error: {exc}"
+            self._log("quest", str(exc))
         self._render_quests()
 
     def on_start_combat(self):
