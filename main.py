@@ -421,9 +421,66 @@ class RpgRoot(BoxLayout):
                 self._log("craft", f"{exc} / {exc2}")
         self._render_party()
 
+    def _make_quest(self, quest_id: str, kind: str, title: str):
+        party = self._ensure_party()
+        if party is None:
+            self.status.text = "Create or load a party first."
+            return None, None
+        defaults = {
+            "puzzle": {
+                "puzzle_prompt": "Align the sun and moon wards (north, east, south).",
+                "search_clues_needed": 2,
+                "interpersonal_rounds_left": 3,
+                "interpersonal_npc": "Ward Keeper",
+                "flag_key": f"FLAG_{quest_id.upper()}",
+                "flag_found": False,
+            },
+            "search": {
+                "puzzle_prompt": "",
+                "search_clues_needed": 3,
+                "interpersonal_rounds_left": 3,
+                "interpersonal_npc": "Quartermaster",
+                "flag_key": f"FLAG_{quest_id.upper()}",
+                "flag_found": False,
+            },
+            "interpersonal": {
+                "puzzle_prompt": "",
+                "search_clues_needed": 2,
+                "interpersonal_rounds_left": 4,
+                "interpersonal_npc": "Gate Guard",
+                "flag_key": f"FLAG_{quest_id.upper()}",
+                "flag_found": False,
+            },
+        }.get(kind, {
+            "puzzle_prompt": "",
+            "search_clues_needed": 2,
+            "interpersonal_rounds_left": 3,
+            "interpersonal_npc": "Town Contact",
+            "flag_key": f"FLAG_{quest_id.upper()}",
+            "flag_found": False,
+        })
+        quest = type(
+            "QuestContext",
+            (),
+            {
+                "quest_id": quest_id,
+                "title": title,
+                "kind": kind,
+                "objective": f"Complete {title.lower()}",
+                "reward_xp": 25,
+                "reward_silver": 15,
+                **defaults,
+            },
+        )()
+        return party, quest
+
     def on_start_puzzle(self):
         try:
-            self.quest_session = start_puzzle_session("ruin_gate", ["sun", "moon"])
+            party, quest = self._make_quest("ruin_gate", "puzzle", "Ruin Gate Puzzle")
+            if not party:
+                self._render_quests()
+                return
+            self.quest_session = start_puzzle_session(party, quest)
             self.status.text = "Started puzzle session."
             self._log("quest", "puzzle started")
         except Exception as exc:
@@ -432,7 +489,11 @@ class RpgRoot(BoxLayout):
 
     def on_start_search(self):
         try:
-            self.quest_session = start_search_session("watchtower", ["ledger", "key"])
+            party, quest = self._make_quest("watchtower", "search", "Watchtower Search")
+            if not party:
+                self._render_quests()
+                return
+            self.quest_session = start_search_session(party, quest)
             self.status.text = "Started search session."
             self._log("quest", "search started")
         except Exception as exc:
@@ -441,8 +502,11 @@ class RpgRoot(BoxLayout):
 
     def on_start_talk(self):
         try:
-            opts = [DialogueOption("Ask about ruins", "clue"), DialogueOption("Trade", "shop")]
-            self.quest_session = start_interpersonal_session("guard", opts)
+            party, quest = self._make_quest("guard", "interpersonal", "Gate Guard Parley")
+            if not party:
+                self._render_quests()
+                return
+            self.quest_session = start_interpersonal_session(party, quest)
             self.status.text = "Started dialogue session."
             self._log("quest", "dialogue started")
         except Exception as exc:
