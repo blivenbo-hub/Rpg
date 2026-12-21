@@ -81,7 +81,15 @@ class PartyCreatorPopup(Popup):
     """Popup modal for creating a new party."""
     STATS = "strength", "dexterity", "charisma", "intelligence", "wisdom"
 
-    def __init__(self, on_create=None, races=None, classes=None, **kwargs):
+    def __init__(
+        self,
+        on_create=None,
+        races=None,
+        classes=None,
+        initial_specs=None,
+        on_confirm=None,
+        **kwargs,
+    ):
         self.point_pool = 20
         super().__init__(
             title="Create Party",
@@ -90,8 +98,10 @@ class PartyCreatorPopup(Popup):
             **kwargs,
         )
         self.on_create = on_create
+        self.on_confirm = on_confirm
         self.races = list(races) if races else ["Human", "Elf", "Dwarf"]
         self.classes = list(classes) if classes else ["Soldier", "Ninja", "Archer", "Mage"]
+        self.specs = list(initial_specs) if initial_specs else []
         container = BoxLayout(orientation='vertical', spacing=dp(8), padding=dp(10))
         self.status_label = Label(text='Configure party members', size_hint_y=None, height=dp(32))
         container.add_widget(self.status_label)
@@ -103,11 +113,12 @@ class PartyCreatorPopup(Popup):
         btn_row.add_widget(save_btn)
         btn_row.add_widget(cancel_btn)
         container.add_widget(btn_row)
-        self.add_widget(container)
+        self.content = container
 
     def _submit(self, *_args):
-        if callable(self.on_create):
-            self.on_create([])
+        cb = self.on_confirm if callable(self.on_confirm) else self.on_create
+        if callable(cb):
+            cb(self.specs)
         self.dismiss()
 
     def _flush_current_meta(self):
