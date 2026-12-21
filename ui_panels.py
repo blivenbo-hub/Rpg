@@ -1,3 +1,5 @@
+"""UI panels and popups for PocketPartyRPG."""
+
 from collections import deque
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
@@ -5,16 +7,14 @@ from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 
 
-from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
-from kivy.uix.spinner import Spinner
-from kivy.uix.textinput import TextInput
 
 
 from kivy.clock import Clock
 from kivy.metrics import dp
 class TopBar(BoxLayout):
-    def __init__(self, on_save, on_load_catchup, on_grant_xp, **kwargs):
+    """Top action bar for party creation, persistence, and XP."""
+    def __init__(self, on_save, on_load_catchup, on_grant_xp, on_create_party=None, **kwargs):
         super().__init__(
             orientation="horizontal",
             size_hint_y=None,
@@ -23,11 +23,15 @@ class TopBar(BoxLayout):
             spacing=dp(6),
             **kwargs,
         )
-        for text, cb in (
+        items = []
+        if callable(on_create_party):
+            items.append(("New Party", on_create_party))
+        items.extend((
             ("Save Party", on_save),
             ("Load / Catch Up", on_load_catchup),
             ("Grant XP", on_grant_xp),
-        ):
+        ))
+        for text, cb in items:
             btn = Button(
                 text=text,
                 font_size=dp(13),
@@ -42,6 +46,7 @@ class TopBar(BoxLayout):
 
 
 class LogPanel(ScrollView):
+    """Scrollable log output panel."""
     def __init__(self, max_lines=120, **kwargs):
         super().__init__(do_scroll_x=False, **kwargs)
         self._lines = deque(maxlen=max_lines)
@@ -73,6 +78,7 @@ class LogPanel(ScrollView):
 
 
 class PartyCreatorPopup(Popup):
+    """Popup modal for creating a new party."""
     STATS = "strength", "dexterity", "charisma", "intelligence", "wisdom"
 
     def __init__(self, on_create=None, races=None, classes=None, **kwargs):
