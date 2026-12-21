@@ -57,6 +57,9 @@ def specs_from_dicts(raw_specs) -> List[MemberCreationSpec]:
     class_map.update({c.name: c for c in ClassName})
     out = []
     for row in raw_specs:
+        if isinstance(row, MemberCreationSpec):
+            out.append(row)
+            continue
         cls_val = row["char_class"]
         char_class = class_map.get(cls_val) or ClassName(cls_val)
         stats = {k: int(v) for k, v in row["stats"].items()}

@@ -101,7 +101,21 @@ class PartyCreatorPopup(Popup):
         self.on_confirm = on_confirm
         self.races = list(races) if races else ["Human", "Elf", "Dwarf"]
         self.classes = list(classes) if classes else ["Soldier", "Ninja", "Archer", "Mage"]
-        self.specs = list(initial_specs) if initial_specs else []
+        default_stats = {k: 4 for k in self.STATS}
+        normalized = []
+        for item in (initial_specs or []):
+            if isinstance(item, dict):
+                normalized.append(item)
+            else:
+                cls_attr = getattr(item, "char_class", "Soldier")
+                normalized.append({
+                    "name": getattr(item, "name", "Adventurer"),
+                    "race": getattr(item, "race", "Human"),
+                    "gender": getattr(item, "gender", "M"),
+                    "char_class": getattr(cls_attr, "value", getattr(cls_attr, "name", str(cls_attr))),
+                    "stats": dict(getattr(item, "stats", None) or default_stats),
+                })
+        self.specs = normalized
         container = BoxLayout(orientation='vertical', spacing=dp(8), padding=dp(10))
         self.status_label = Label(text='Configure party members', size_hint_y=None, height=dp(32))
         container.add_widget(self.status_label)
