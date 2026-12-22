@@ -142,7 +142,13 @@ class RpgRoot(BoxLayout):
         )
         self.add_widget(self.top_bar)
 
-        self.tabs = BoxLayout(on_select=self.switch_mode)
+        self.tabs = BoxLayout(size_hint_y=None, height=dp(44), spacing=dp(6))
+        self._tab_buttons = {}
+        for mode_name in ("Party", "Quests", "Combat", "Log"):
+            btn = Button(text=mode_name, font_size=dp(12))
+            btn.bind(on_release=lambda _w, m=mode_name: self.switch_mode(m))
+            self._tab_buttons[mode_name] = btn
+            self.tabs.add_widget(btn)
         self.add_widget(self.tabs)
 
         self.status = Label(
@@ -216,6 +222,11 @@ class RpgRoot(BoxLayout):
                         child.state = "down" if label == mode else "normal"
                     if hasattr(child, "disabled"):
                         child.disabled = (label == mode)
+        for label, btn in getattr(self, "_tab_buttons", {}).items():
+            if hasattr(btn, "state"):
+                btn.state = "down" if label == mode else "normal"
+            if hasattr(btn, "disabled"):
+                btn.disabled = (label == mode)
         self.action_bar.clear_widgets()
 
         if mode == "Party":
