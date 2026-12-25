@@ -1,0 +1,1000 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    "Campaign 1",
+    "Campaign 2"
+  ],
+  "rarity_config": {
+    "weights": {
+      "Common": 45,
+      "Uncommon": 30,
+      "Rare": 16,
+      "Very Rare": 7,
+      "Legendary": 2
+    },
+    "note": "Roll once per quest completion or boss encounter using standard weighted rarity."
+  },
+  "random_puzzle_pool": [
+    {
+      "id": "PUZ_01",
+      "type": "tracking_check",
+      "stat": "WIS",
+      "label": "Track the Trail",
+      "dc_base": 12
+    },
+    {
+      "id": "PUZ_02",
+      "type": "cipher_puzzle",
+      "stat": "INT",
+      "label": "Decode the Encrypted Ledger / Rune Seal",
+      "dc_base": 13
+    },
+    {
+      "id": "PUZ_03",
+      "type": "alchemical_mix",
+      "stat": "INT",
+      "label": "Stabilize the Volatile Mixture",
+      "dc_base": 13
+    },
+    {
+      "id": "PUZ_04",
+      "type": "social_gambit",
+      "stat": "CHA",
+      "label": "Press the Local Informant / Gather Rumors",
+      "dc_base": 12
+    },
+    {
+      "id": "PUZ_05",
+      "type": "trap_disarm",
+      "stat": "DEX",
+      "label": "Disable the Mechanism / Bypass Hazard",
+      "dc_base": 14
+    },
+    {
+      "id": "PUZ_06",
+      "type": "endurance_gauntlet",
+      "stat": "CON",
+      "label": "Weather the Environmental Hazard",
+      "dc_base": 13
+    }
+  ],
+  "main_quest_lines": [
+    {
+      "quest_line_id": "MQ_FROST_HARLEQUIN",
+      "title": "The Frozen Harvest & The Grand Play",
+      "source_campaign": "Campaign 1",
+      "level_range": [
+        1,
+        8
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "title": "The Summer Blizzard of Oakhaven",
+          "level_req": 1,
+          "quests": [
+            {
+              "id": "C1_Q1",
+              "title": "Track the Frozen Caravan",
+              "kind": "non_combat_puzzle",
+              "puzzle_pool_ref": "RANDOM_PUZZLE_DRAW",
+              "stat_check": "WIS",
+              "description": "An unseasonal blizzard freezes Oakhaven during the Great Reaping. Track the winter-clothed strangers to the north.",
+              "reward_rarity": "roll_random",
+              "on_fail_spawn": [
+                {
+                  "monster_id": "MON_006",
+                  "name": "Snow Drake",
+                  "qty": 1,
+                  "source": "compendium"
+                }
+              ]
+            },
+            {
+              "id": "C1_Q2",
+              "title": "Breach the Ice Wall",
+              "kind": "combat",
+              "description": "Defeat the Snow Warden and Snow Drake guarding the crystalline wall blocking the trade road.",
+              "spawns": [
+                {
+                  "monster_id": "MON_007",
+                  "name": "Snow Warden",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_006",
+                  "name": "Snow Drake",
+                  "qty": 1,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Frost Longsword",
+                "Scroll of Absorb Elements"
+              ]
+            },
+            {
+              "id": "C1_Q3",
+              "title": "Protect the Tithe Caravan",
+              "kind": "combat",
+              "description": "Escort Oakhaven's four harvest crates to Lord Acorn's manor while Frost Cultists ambush the wagon.",
+              "spawns": [
+                {
+                  "monster_id": "MON_002",
+                  "name": "Frost Cultist",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Frost Archer (Minion)",
+                  "qty": 2,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q4",
+              "title": "Penance: Clear the Cultist Barracks",
+              "kind": "combat",
+              "description": "Track the Frost Cultists to their hideout and recover the star-necklaces and H.L. Frozen's letter.",
+              "spawns": [
+                {
+                  "monster_id": "MON_007",
+                  "name": "Snow Warden",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_002",
+                  "name": "Frost Cultist",
+                  "qty": 3,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q5",
+              "title": "The Bare-Knuckles Judgment & Manor Rumors",
+              "kind": "non_combat_puzzle",
+              "puzzle_pool_ref": "RANDOM_PUZZLE_DRAW",
+              "stat_check": "CHA",
+              "description": "Settle the courtyard wager between Olly and Sullivan and gather rumors around Lord Acorn's manor.",
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q6",
+              "title": "Ambush on the Trade Road",
+              "kind": "boss_combat",
+              "description": "An Ice Serpent bursts from the frozen road, summoning Ice Maggots mid-fight.",
+              "spawns": [
+                {
+                  "monster_id": "MON_019",
+                  "name": "Ice Serpent",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_001",
+                  "name": "Ice Maggot",
+                  "qty": 6,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Boots of the Frosted Ground",
+                "Potion of Cold Resistance"
+              ]
+            }
+          ]
+        },
+        {
+          "act": 2,
+          "title": "The Blood-Tooth Raid & Lord Acorn's Betrayal",
+          "level_req": 3,
+          "quests": [
+            {
+              "id": "C1_Q7",
+              "title": "Rescue Elder Caleb",
+              "kind": "boss_combat",
+              "description": "Raid the Blood-Tooth goblin cave to defeat the Goblin Boss and Goblin Chemist and rescue Elder Caleb.",
+              "spawns": [
+                {
+                  "monster_id": "MON_015",
+                  "name": "Goblin Boss",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_010",
+                  "name": "Goblin Chemist",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_016",
+                  "name": "Goblin Minion",
+                  "qty": 3,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Sentry's Javelin",
+                "Collar of the Pack Leader",
+                "Vial of Toxic Vapor"
+              ]
+            },
+            {
+              "id": "C1_Q8",
+              "title": "Roadside Escort Ambush",
+              "kind": "combat",
+              "description": "Shield Elder Caleb from waves of Blood-Tooth raiders and a Goblin Mob on the way back to Oakhaven.",
+              "spawns": [
+                {
+                  "monster_id": "MON_017",
+                  "name": "Goblin Mob",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_016",
+                  "name": "Goblin Minion",
+                  "qty": 8,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q9",
+              "title": "Stand Against the Emissary",
+              "kind": "combat",
+              "description": "Stop Lord Acorn's Northmen emissaries from executing Elder Caleb in the village square.",
+              "spawns": [
+                {
+                  "monster_id": "MON_020",
+                  "name": "Northman",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_028",
+                  "name": "Northman Ice Mage",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_029",
+                  "name": "Northman Marksman",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Guard Minion",
+                  "qty": 5,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Grimoire of Frost",
+                "Heavy Frost Crossbow"
+              ]
+            },
+            {
+              "id": "C1_Q10",
+              "title": "The Southern Road Aerial Ambush",
+              "kind": "combat",
+              "description": "Fight off mounted Snow Wardens and a Northman riding Snow Drakes.",
+              "spawns": [
+                {
+                  "monster_id": "MON_006",
+                  "name": "Snow Drake",
+                  "qty": 3,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_007",
+                  "name": "Snow Warden",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_020",
+                  "name": "Northman",
+                  "qty": 1,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Collar of Drake Control"
+              ]
+            },
+            {
+              "id": "C1_Q11",
+              "title": "The Alchemist's Cellar Lab",
+              "kind": "boss_combat",
+              "description": "Infiltrate Lord Acorn's cellar laboratory and defeat the Northman Alchemist before unlocking the throne room.",
+              "spawns": [
+                {
+                  "monster_id": "MON_036",
+                  "name": "Northman Alchemist",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_006",
+                  "name": "Snow Drake",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_007",
+                  "name": "Snow Warden",
+                  "qty": 2,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "+1 Alchemist Kit"
+              ]
+            },
+            {
+              "id": "C1_Q12",
+              "title": "Fall of the Frost Knight",
+              "kind": "boss_combat",
+              "description": "Confront Lord Acorn in his frozen throne room and shatter his pact with the Frost Cult.",
+              "spawns": [
+                {
+                  "monster_id": "MON_038",
+                  "name": "Lord Acorn",
+                  "qty": 1,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Ice Crystal Blade",
+                "Ice Knight's Shield",
+                "Amulet of the Glacial Dawn"
+              ]
+            }
+          ]
+        },
+        {
+          "act": 3,
+          "title": "The Harlequin Script & Corinthia",
+          "level_req": 5,
+          "quests": [
+            {
+              "id": "C1_Q13",
+              "title": "Rooftop Ambush in Oakhaven",
+              "kind": "boss_combat",
+              "description": "The Harlequin Mage and four minions strike from the general store roof, revealing Act II of The Director's script.",
+              "spawns": [
+                {
+                  "monster_id": "MON_040",
+                  "name": "Klown Mage",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Klown Minion",
+                  "qty": 4,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q14",
+              "title": "The Dancing Spellsword's Citadel",
+              "kind": "boss_combat",
+              "description": "Track the Harlequins to their hideout and defeat the Dancing Spellsword.",
+              "spawns": [
+                {
+                  "monster_id": "MON_032",
+                  "name": "Dancing Spellsword",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_026",
+                  "name": "Klown Cutthroat",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Klown Minion",
+                  "qty": 4,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q15",
+              "title": "Intercept the Capital Strike Team",
+              "kind": "combat",
+              "description": "Protect the Grand Duke on Corinthia's parade route from Harlequin archers, thieves, and jugglers.",
+              "spawns": [
+                {
+                  "monster_id": "MON_034",
+                  "name": "Klown Master Archer",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_035",
+                  "name": "Klown Master Thief",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_018",
+                  "name": "Klown Knife-Juggler",
+                  "qty": 2,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q16",
+              "title": "The Shadow Striker in the Palace",
+              "kind": "boss_combat",
+              "description": "Defeat the Ninja in the Grand Duke's foyer before escaping with his signet ring.",
+              "spawns": [
+                {
+                  "monster_id": "MON_044",
+                  "name": "Ninja",
+                  "qty": 1,
+                  "source": "compendium"
+                }
+              ],
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C1_Q17",
+              "title": "Siege of the Cathedral of Hatred",
+              "kind": "boss_combat",
+              "description": "Break through the bone-brick gatehouse and defeat the Soul Jester and Hateful Knight inside.",
+              "spawns": [
+                {
+                  "monster_id": "MON_047",
+                  "name": "Klown Soul Jester",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_052",
+                  "name": "Hateful Knight",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_018",
+                  "name": "Klown Knife-Juggler",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_026",
+                  "name": "Klown Cutthroat",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Evil Squire (Minion)",
+                  "qty": 6,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Glaive of Hatred (Malakor)"
+              ]
+            },
+            {
+              "id": "C1_Q18",
+              "title": "The Theater Castle Finale",
+              "kind": "boss_combat",
+              "description": "Storm the theater castle, defeat The Grand Conductor and his archers, then face the Harlequin Assassin.",
+              "spawns": [
+                {
+                  "monster_id": "MON_055",
+                  "name": "Klown Troop Master",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_059",
+                  "name": "Klown Assassin",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_034",
+                  "name": "Klown Master Archer",
+                  "qty": 2,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": "MON_040",
+                  "name": "Klown Mage",
+                  "qty": 1,
+                  "source": "compendium"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Klown Minion",
+                  "qty": 6,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Rapier of Assassination"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "quest_line_id": "MQ_GRIM_JESTER_NERULL",
+      "title": "The Poisoned Call & The Inverted Eclipse",
+      "source_campaign": "Campaign 2",
+      "level_range": [
+        3,
+        20
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "title": "The Ringmaster's Revelry",
+          "level_req": 3,
+          "quests": [
+            {
+              "id": "C2_Q1",
+              "title": "Investigate Mother Beatrice's Murder",
+              "kind": "non_combat_puzzle",
+              "puzzle_pool_ref": "RANDOM_PUZZLE_DRAW",
+              "stat_check": "INT",
+              "description": "Examine the Abbey courtyard clues and follow the neon-purple footprints to the abandoned carnival.",
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C2_Q2",
+              "title": "Gauntlet of the Carnival Grounds",
+              "kind": "combat",
+              "description": "Fight through the Blade Jugglers, Fire Eaters, and High-Wire Acrobats blocking the main tent.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Rakdos Blade Juggler",
+                  "qty": 3,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Performer",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Rakdos Fire Eater",
+                  "qty": 3,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Rakdos High-Wire Acrobat",
+                  "qty": 3,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Grinning Masque",
+                "The Loaded Joker's Token",
+                "The Acrobat's Silken Slippers"
+              ]
+            },
+            {
+              "id": "C2_Q3",
+              "title": "The Midnight Matinee",
+              "kind": "boss_combat",
+              "description": "Defeat the Trollkin Reaver ringmaster inside the corpse-filled big top.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Trollkin Reaver (Carnival Master)",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Ringmaster's Brass Whistle"
+              ]
+            }
+          ]
+        },
+        {
+          "act": 2,
+          "title": "The Grand Feast of Gold & Aqueducts",
+          "level_req": 4,
+          "quests": [
+            {
+              "id": "C2_Q4",
+              "title": "The Altar of Irony Puzzle",
+              "kind": "non_combat_puzzle",
+              "puzzle_pool_ref": "RANDOM_PUZZLE_DRAW",
+              "stat_check": "INT",
+              "description": "Survive the rising golden vapor and reverse the inverted Chalice of Pure Vitality.",
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C2_Q5",
+              "title": "The Midas Vault & The Ironist",
+              "kind": "boss_combat",
+              "description": "Shatter the Midas Horrors and destroy The Ironist inside the Merchant Guild counting vault.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Midas Horror",
+                  "qty": 4,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "The Ironist",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Velvet Ring-Curtain"
+              ]
+            },
+            {
+              "id": "C2_Q6",
+              "title": "The Whispering Cisterns & Five-Headed Heckler",
+              "kind": "boss_combat",
+              "description": "Clear the poisoned aqueduct gauntlet and slay the Five-Headed Heckler Hydra.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Water Weird",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Chuul Minion",
+                  "qty": 4,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Hydra (Five-Headed Heckler)",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Last Laugh (Dagger of Venom)",
+                "Giggling Powder",
+                "The Barnacle Ring"
+              ]
+            }
+          ]
+        },
+        {
+          "act": 3,
+          "title": "The Colosseum, Abbey Siege & Royal Vault",
+          "level_req": 5,
+          "quests": [
+            {
+              "id": "C2_Q7",
+              "title": "The Iron Clown of the Colosseum",
+              "kind": "boss_combat",
+              "description": "Defeat the Death Cultist, two Manticores, and the corrupted Blackguard champion.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Human Death Cultist",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Manticore",
+                  "qty": 2,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "The Iron Clown",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Slapstick Guillotine",
+                "The Harlequin Juggernaut",
+                "The Jester's Pan-Flute"
+              ]
+            },
+            {
+              "id": "C2_Q8",
+              "title": "Defense of Saint Martha's Abbey",
+              "kind": "combat",
+              "description": "Hold the broken Abbey gates and protect Bramble through three waves of Laughing Zealots and Carnival Strongmen.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Laughing Zealot Minion",
+                  "qty": 16,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Flesh Golem (Strongman)",
+                  "qty": 2,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Jester's Grand Marshal",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Bramble's Catalyst Elixir"
+              ]
+            },
+            {
+              "id": "C2_Q9",
+              "title": "Heist at the Crypt of the First King",
+              "kind": "boss_combat",
+              "description": "Intercept the Jester's heist crew and secure the Cursed Mirror of Fey-Laughter.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Clockwork Abomination (Safe-Cracker)",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Rakdos High-Wire Acrobat",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Kobold Alchemist",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Conductor's Baton",
+                "The Stage Manager's Band",
+                "The High-Wire Slippers"
+              ]
+            }
+          ]
+        },
+        {
+          "act": 4,
+          "title": "The Weeping Morass & Demiplane of Mirth",
+          "level_req": 8,
+          "quests": [
+            {
+              "id": "C2_Q10",
+              "title": "The Hall of Fractured Realities",
+              "kind": "non_combat_puzzle",
+              "puzzle_pool_ref": "RANDOM_PUZZLE_DRAW",
+              "stat_check": "WIS",
+              "description": "Navigate the mirror maze while dodging Phase Spiders and shatter the lying reflection.",
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C2_Q11",
+              "title": "Maestro Malice's Opera House",
+              "kind": "boss_combat",
+              "description": "Defeat the Macabre Stage Director on the opera stage before diving through the planar vortex.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Maestro Malice",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Slapstick Mallet",
+                "The Googly-Eye Spectacles",
+                "Bag of Devouring"
+              ]
+            },
+            {
+              "id": "C2_Q12",
+              "title": "The Grim Jester's Grand Finale",
+              "kind": "boss_combat",
+              "description": "Cross the astral gravity grid, defeat the Gatekeepers, and destroy the Grim Jester with poetic irony.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Astral Harlequin (Githyanki Knight)",
+                  "qty": 2,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Stone Golem Executioner",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Cardinal of Cruelty (Boneclaw)",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Grim Jester",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Watcher's Cylinder",
+                "The Mantle of Masterful Irony",
+                "The Harlequin's Sovereign Scythe",
+                "The Tome of Cosmic Farce"
+              ]
+            }
+          ]
+        },
+        {
+          "act": 5,
+          "title": "Nerull & The Gate of the Inverted Eclipse",
+          "level_req": 11,
+          "quests": [
+            {
+              "id": "C2_Q13",
+              "title": "The Midnight Assault & Bone-Spire Bastion",
+              "kind": "boss_combat",
+              "description": "Survive Xul'Kath's ambush, the Tragedy-Bearer dragon skeleton, and Malakor the Iron Eulogy.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Xul'Kath (Githyanki Supreme Commander)",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Tragedy-Bearer (Adult Dragon Skeleton)",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Malakor, The Iron Eulogy",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "Amulet of the Devout +3",
+                "The Mask of the Final Laugh"
+              ]
+            },
+            {
+              "id": "C2_Q14",
+              "title": "The Nihilistic Scriptorium & Nerull",
+              "kind": "boss_combat",
+              "description": "Defeat Kaelen the Unbroken Smile, the Iron Reapers, and Nerull's three-act cosmic play.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Kaelen, The Unbroken Smile",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Iron Reaper Construct",
+                  "qty": 2,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Nerull, Reaper of Flesh",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Mirror of Bitter Irony",
+                "The Quill of Reality Redone",
+                "The World-Stitcher",
+                "The Crown of the True Director"
+              ]
+            },
+            {
+              "id": "C2_Q15",
+              "title": "The Four Planar Keys & Bramble's Tragedy",
+              "kind": "non_combat_puzzle",
+              "puzzle_pool_ref": "RANDOM_PUZZLE_DRAW",
+              "stat_check": "WIS",
+              "description": "Solve the Choir of the Weeping Caps and gather the Eclipse Shard, Blinding Tear, Amber Heart, and Shroud of the First Martyr.",
+              "reward_rarity": "roll_random"
+            },
+            {
+              "id": "C2_Q16",
+              "title": "Baron Imix & The Null-Life Vortex",
+              "kind": "boss_combat",
+              "description": "Defeat the Iron Spell-Eater, Naergoth Bladelord, and Baron Imix TradSolar beneath Saint Martha's Abbey to resurrect Bramble.",
+              "spawns": [
+                {
+                  "monster_id": null,
+                  "name": "Iron Spell-Eater",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Naergoth Bladelord",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                },
+                {
+                  "monster_id": null,
+                  "name": "Baron Imix TradSolar",
+                  "qty": 1,
+                  "source": "campaign_custom"
+                }
+              ],
+              "reward_rarity": "roll_random",
+              "named_loot": [
+                "The Crown of the Void-Stalker",
+                "The Shard of the First Martyr",
+                "The Frost-Rimed Souldrinker"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

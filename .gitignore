@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+build/
+*.json.bak
+pocket_party_save*.json

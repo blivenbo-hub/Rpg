@@ -1,0 +1,4484 @@
+{
+  "schema_version": "1.0",
+  "source_document": "Monster Compendium.docx",
+  "total_monsters": 99,
+  "scaling_notes": {
+    "hp_multiplier": 0.65,
+    "damage_multiplier": 0.45,
+    "defense_formula": "round(ttrpg_ac * 0.85)",
+    "level_mapping": "CR 1/8-30 mapped to Spawn Levels 1-30"
+  },
+  "monsters": [
+    {
+      "id": "MON_001",
+      "name": "Ice Maggot",
+      "tier": "Trash",
+      "source_cr": "1/8",
+      "spawn_level_min": 1,
+      "spawn_level_max": 1,
+      "creature_type": "Elemental",
+      "size": "Tiny",
+      "defense": 9,
+      "ttrpg_ac": 11,
+      "app_hp": 10,
+      "ttrpg_hp": 5,
+      "speed": 20,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "traits": [
+        "Frost-Slick Grip: Advantage vs slowed targets"
+      ],
+      "actions": [
+        {
+          "name": "Latching Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 2,
+          "app_scaled_dmg": 1,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_002",
+      "name": "Frost Cultist",
+      "tier": "Standard",
+      "source_cr": "1/4",
+      "spawn_level_min": 1,
+      "spawn_level_max": 2,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 11,
+      "ttrpg_ac": 13,
+      "app_hp": 14,
+      "ttrpg_hp": 22,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Fire"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Aggressive: Move 30ft toward enemy"
+      ],
+      "actions": [
+        {
+          "name": "Frost Spear",
+          "type": "melee",
+          "ttrpg_avg_dmg": 6,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Frost Prayer: DC 11 Dex or prone + difficult terrain"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_003",
+      "name": "Plague Zombie",
+      "tier": "Standard",
+      "source_cr": "1/4",
+      "spawn_level_min": 1,
+      "spawn_level_max": 2,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 9,
+      "ttrpg_ac": 11,
+      "app_hp": 39,
+      "ttrpg_hp": 60,
+      "speed": 20,
+      "immunities": [
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Slashing"
+      ],
+      "traits": [
+        "Relentless: Survive lethal blow once (Con save)"
+      ],
+      "actions": [
+        {
+          "name": "Slam",
+          "type": "melee",
+          "ttrpg_avg_dmg": 1,
+          "app_scaled_dmg": 1,
+          "damage_type": "Bludgeoning",
+          "effect": "Poisoned (DC 11)"
+        }
+      ],
+      "reactions": [
+        "Plagued: Death burst 2 poison dmg (10ft)"
+      ],
+      "loot_table": [
+        "Periapts of the Cleaned Soul"
+      ]
+    },
+    {
+      "id": "MON_004",
+      "name": "Zombie Giant Plague Rat",
+      "tier": "Standard",
+      "source_cr": "1/4",
+      "spawn_level_min": 1,
+      "spawn_level_max": 2,
+      "creature_type": "Undead",
+      "size": "Small",
+      "defense": 8,
+      "ttrpg_ac": 9,
+      "app_hp": 13,
+      "ttrpg_hp": 20,
+      "speed": 20,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Undead Fortitude",
+        "Pack Tactics",
+        "Frenzy (+3 to hit)"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 1,
+          "app_scaled_dmg": 1,
+          "damage_type": "Piercing",
+          "effect": "Plague Disease (DC 10)"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_005",
+      "name": "Cultist of Slaughter",
+      "tier": "Standard",
+      "source_cr": "1/2",
+      "spawn_level_min": 1,
+      "spawn_level_max": 3,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 9,
+      "ttrpg_ac": 11,
+      "app_hp": 21,
+      "ttrpg_hp": 32,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Blood Berserker: Adv vs bleeding",
+        "Aggressive"
+      ],
+      "actions": [
+        {
+          "name": "Poisoned Blade",
+          "type": "melee",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Piercing/Poison",
+          "effect": "Bleeding/Anti-coagulant (DC 14)"
+        }
+      ],
+      "reactions": [
+        "Scream to their God: Nonmagical physical resist vs 1 hit"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_006",
+      "name": "Snow Drake",
+      "tier": "Standard",
+      "source_cr": "1/2",
+      "spawn_level_min": 1,
+      "spawn_level_max": 3,
+      "creature_type": "Dragon",
+      "size": "Medium",
+      "defense": 10,
+      "ttrpg_ac": 12,
+      "app_hp": 15,
+      "ttrpg_hp": 23,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Fire"
+      ],
+      "vulnerabilities": [
+        "Necrotic"
+      ],
+      "traits": [
+        "Killer-Instinct: 10ft Fear aura (DC 12)",
+        "Fly-away"
+      ],
+      "actions": [
+        {
+          "name": "Frost-Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 4,
+          "app_scaled_dmg": 2,
+          "damage_type": "Cold",
+          "effect": null
+        },
+        {
+          "name": "Frost-Claws",
+          "type": "melee",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Slashing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Frozen Breath: -10ft speed on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_007",
+      "name": "Snow Warden",
+      "tier": "Standard",
+      "source_cr": "1/2",
+      "spawn_level_min": 1,
+      "spawn_level_max": 3,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 20,
+      "ttrpg_hp": 30,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Fire"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Warden: Free attack when ally drops within 20ft",
+        "Shield Bash (Prone DC 13)"
+      ],
+      "actions": [
+        {
+          "name": "Frost Longsword",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Frost Javelin",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Interpose: Disadvantage on attack vs ally within 5ft"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_008",
+      "name": "Atomic Rat",
+      "tier": "Standard",
+      "source_cr": "1",
+      "spawn_level_min": 2,
+      "spawn_level_max": 4,
+      "creature_type": "Beast",
+      "size": "Medium",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 30,
+      "immunities": [
+        "Radiant",
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Atomic Radiation: 15ft aura, 2 radiant + slow (DC 12)",
+        "Scurry"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Poison",
+          "effect": "Poisoned (DC 13)"
+        }
+      ],
+      "reactions": [
+        "Atomic Decay: Death burst 2 necrotic + max HP drain"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_009",
+      "name": "Bark Scholar",
+      "tier": "Elite",
+      "source_cr": "1",
+      "spawn_level_min": 2,
+      "spawn_level_max": 4,
+      "creature_type": "Fey",
+      "size": "Small",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 46,
+      "ttrpg_hp": 70,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Non-cold-iron physical"
+      ],
+      "vulnerabilities": [
+        "Cold Iron",
+        "Necrotic"
+      ],
+      "traits": [
+        "Fey-Wild Armor",
+        "Fey Ancestry",
+        "Minor Blessing (+1d4 save)"
+      ],
+      "actions": [
+        {
+          "name": "Withering Bloom",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Necrotic",
+          "effect": "10ft AoE + Ally heal"
+        },
+        {
+          "name": "Fey Spark",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 14,
+          "app_scaled_dmg": 6,
+          "damage_type": "Radiant",
+          "effect": "Charmed (DC 13)"
+        }
+      ],
+      "reactions": [
+        "Fly-Away: Move 15ft on approach"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_010",
+      "name": "Goblin Chemist",
+      "tier": "Boss",
+      "source_cr": "1",
+      "spawn_level_min": 2,
+      "spawn_level_max": 4,
+      "creature_type": "Humanoid",
+      "size": "Small",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Villain Actions (Summon goblins, Rally, Barrel Rupture 4 poison AoE, Flee)"
+      ],
+      "actions": [
+        {
+          "name": "Poison Vial",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 6,
+          "app_scaled_dmg": 3,
+          "damage_type": "Poison",
+          "effect": "Poisoned (DC 12)"
+        },
+        {
+          "name": "Scimitar",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Slashing/Poison",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Get away / Don't Die on Me / Opportunity Vial"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_011",
+      "name": "The Glacial Toad",
+      "tier": "Boss",
+      "source_cr": "1",
+      "spawn_level_min": 2,
+      "spawn_level_max": 4,
+      "creature_type": "Elemental",
+      "size": "Large",
+      "defense": 11,
+      "ttrpg_ac": 13,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 20,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "traits": [
+        "Slick Rime",
+        "Villain Actions (Belly Flop, Chilling Croak, Swallow)"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Cold",
+          "effect": "Grapple (DC 12)"
+        },
+        {
+          "name": "Frost Spat",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Cold",
+          "effect": "15ft cone + slow"
+        },
+        {
+          "name": "Tongue Lash",
+          "type": "melee",
+          "ttrpg_avg_dmg": 1,
+          "app_scaled_dmg": 1,
+          "damage_type": "Bludgeoning",
+          "effect": "Pull 10ft"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_012",
+      "name": "Zombie Drake",
+      "tier": "Standard",
+      "source_cr": "1",
+      "spawn_level_min": 2,
+      "spawn_level_max": 4,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 9,
+      "ttrpg_ac": 11,
+      "app_hp": 14,
+      "ttrpg_hp": 22,
+      "speed": 20,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Undead Fortitude"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing",
+          "effect": "Max HP drain + heal (DC 12)"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_013",
+      "name": "Zombie Horde",
+      "tier": "Swarm",
+      "source_cr": "1",
+      "spawn_level_min": 2,
+      "spawn_level_max": 4,
+      "creature_type": "Undead",
+      "size": "Large",
+      "defense": 8,
+      "ttrpg_ac": 10,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 20,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [
+        "Single-target damage"
+      ],
+      "vulnerabilities": [
+        "AoE damage"
+      ],
+      "traits": [
+        "Fluid Horde",
+        "Horde Defense",
+        "Undead Fortitude"
+      ],
+      "actions": [
+        {
+          "name": "Horde Slam",
+          "type": "melee",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Bludgeoning",
+          "effect": "Prone (DC 11)"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_014",
+      "name": "Cult Fanatic of Slaughter",
+      "tier": "Elite",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 11,
+      "ttrpg_ac": 13,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Blood Berserker",
+        "Devotion (ally free attacks)"
+      ],
+      "actions": [
+        {
+          "name": "Poisoned Blade (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Poison",
+          "effect": "Bleeding (DC 14)"
+        }
+      ],
+      "reactions": [
+        "Unholy Prayer: Reduce ally dmg by 5"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_015",
+      "name": "Goblin Boss",
+      "tier": "Boss",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Humanoid",
+      "size": "Small",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 44,
+      "ttrpg_hp": 67,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Villain Actions (Ally reposition, Focus fire, Kill volley)"
+      ],
+      "actions": [
+        {
+          "name": "Scimitar (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Slashing",
+          "effect": null
+        },
+        {
+          "name": "Javelin (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 6,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "You die when I say so: Ally stays at 1 HP"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_016",
+      "name": "Goblin Minion",
+      "tier": "Minion",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Humanoid",
+      "size": "Small",
+      "defense": 10,
+      "ttrpg_ac": 12,
+      "app_hp": 1,
+      "ttrpg_hp": 1,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Minion Evasion"
+      ],
+      "actions": [
+        {
+          "name": "Scimitar",
+          "type": "melee",
+          "ttrpg_avg_dmg": 4,
+          "app_scaled_dmg": 2,
+          "damage_type": "Slashing",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_017",
+      "name": "Goblin Mob",
+      "tier": "Swarm",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Humanoid",
+      "size": "Huge",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 42,
+      "ttrpg_hp": 65,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [
+        "Single-target damage"
+      ],
+      "vulnerabilities": [
+        "AoE damage"
+      ],
+      "traits": [
+        "Swarm Traits",
+        "Multi-target"
+      ],
+      "actions": [
+        {
+          "name": "Horde Strike",
+          "type": "melee",
+          "ttrpg_avg_dmg": 13,
+          "app_scaled_dmg": 6,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_018",
+      "name": "Klown Knife-Juggler",
+      "tier": "Standard",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Acrobatic Vault",
+        "Boundless Arsenal",
+        "Quickstep"
+      ],
+      "actions": [
+        {
+          "name": "Klown Dagger (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Toxic Riposte: Poisoned + Blinded on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_019",
+      "name": "Ice Serpent",
+      "tier": "Boss",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Elemental",
+      "size": "Large",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 34,
+      "ttrpg_hp": 52,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "traits": [
+        "Frozen Body (2 cold thorns)",
+        "Aura of Cold Ground (20ft slow)",
+        "Villain Actions (Burrow, Bite, 2d6 Ice Breath)"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Icy Gaze",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Cold",
+          "effect": "Disable reaction"
+        },
+        {
+          "name": "Icy Wind",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 3,
+          "app_scaled_dmg": 1,
+          "damage_type": "Cold",
+          "effect": "Frightened (DC 12)"
+        }
+      ],
+      "reactions": [
+        "Slippery Body: Move 15ft on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_020",
+      "name": "Northman",
+      "tier": "Standard",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 41,
+      "ttrpg_hp": 63,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Protection (disadvantage vs ally)",
+        "Shield Bash (Prone DC 12)"
+      ],
+      "actions": [
+        {
+          "name": "Bearded Axe (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Javelin (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_021",
+      "name": "Skeleton White Dragon",
+      "tier": "Elite",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 29,
+      "ttrpg_hp": 45,
+      "speed": 40,
+      "immunities": [
+        "Poison",
+        "Psychic",
+        "Cold"
+      ],
+      "resistances": [
+        "Slashing"
+      ],
+      "vulnerabilities": [
+        "Bludgeoning"
+      ],
+      "traits": [
+        "Undead Traits"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 13,
+          "app_scaled_dmg": 6,
+          "damage_type": "Piercing",
+          "effect": "Max HP drain + heal (DC 12)"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_022",
+      "name": "Undead Monkey",
+      "tier": "Standard",
+      "source_cr": "2",
+      "spawn_level_min": 3,
+      "spawn_level_max": 5,
+      "creature_type": "Undead",
+      "size": "Small",
+      "defense": 11,
+      "ttrpg_ac": 13,
+      "app_hp": 58,
+      "ttrpg_hp": 90,
+      "speed": 30,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Turn Resistance",
+        "Resilience (Undead Fortitude)",
+        "Jumping"
+      ],
+      "actions": [
+        {
+          "name": "Swipe",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing",
+          "effect": "Steal item (DC 13)"
+        },
+        {
+          "name": "Throw Stone",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 6,
+          "app_scaled_dmg": 3,
+          "damage_type": "Bludgeoning",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Thieves' Retreat: Pickpocket + retreat 20ft"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_023",
+      "name": "Burning Skeleton",
+      "tier": "Boss",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 55,
+      "ttrpg_hp": 85,
+      "speed": 20,
+      "immunities": [
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Fire"
+      ],
+      "vulnerabilities": [
+        "Bludgeoning"
+      ],
+      "traits": [
+        "Flaming Body (4 fire thorns)",
+        "Living Flame (DoT)",
+        "Villain Actions (Heat Wave, Fear, Scorch & Heal)"
+      ],
+      "actions": [
+        {
+          "name": "Longsword",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Fire",
+          "effect": null
+        },
+        {
+          "name": "Flaming Skull Throw",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Fire",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Blinking Embers: -1d4 to attack"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_024",
+      "name": "Corrupted Bark Scholar",
+      "tier": "Boss",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Fey",
+      "size": "Small",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 46,
+      "ttrpg_hp": 70,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Non-cold-iron physical"
+      ],
+      "vulnerabilities": [
+        "Cold Iron"
+      ],
+      "traits": [
+        "Fey-Wild Armor",
+        "Villain & Lair Actions (Dark Wind, Anti-spell, Spore Cloud)"
+      ],
+      "actions": [
+        {
+          "name": "Withering Bloom",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Corrupted Spark",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 14,
+          "app_scaled_dmg": 6,
+          "damage_type": "Psychic",
+          "effect": "Frightened"
+        }
+      ],
+      "reactions": [
+        "Fly-Away + Prone (DC 13)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_025",
+      "name": "Goblin Pirate",
+      "tier": "Standard",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Humanoid",
+      "size": "Small",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 58,
+      "ttrpg_hp": 90,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Keen Eye",
+        "Sure Footed",
+        "Nimble"
+      ],
+      "actions": [
+        {
+          "name": "Flintlock / Rapier (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Fling Sand: Blinded (DC 13)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_026",
+      "name": "Klown Cutthroat",
+      "tier": "Standard",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 42,
+      "ttrpg_hp": 65,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Nimble Escape",
+        "Acrobat",
+        "Sneak Attack (+7 necrotic)"
+      ],
+      "actions": [
+        {
+          "name": "Rapier",
+          "type": "melee",
+          "ttrpg_avg_dmg": 6,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_027",
+      "name": "Klown Swashbuckler",
+      "tier": "Standard",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 38,
+      "ttrpg_hp": 58,
+      "speed": 45,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Acrobatic Vault",
+        "Fancy Footwork",
+        "Audacious Strike (+7)",
+        "Theatrical Taunt"
+      ],
+      "actions": [
+        {
+          "name": "Flashing Rapier (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Mocking Feint: Counterattack on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_028",
+      "name": "Northman Ice Mage",
+      "tier": "Elite",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 25,
+      "ttrpg_hp": 38,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Cold Adept (ignore cold resist)",
+        "7th-lvl Spellcaster (Ice Knife, Hold Person, Counterspell, Snowball, Ice Storm)"
+      ],
+      "actions": [
+        {
+          "name": "Ray of Frost",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Cold",
+          "effect": null
+        },
+        {
+          "name": "Dagger",
+          "type": "melee",
+          "ttrpg_avg_dmg": 4,
+          "app_scaled_dmg": 2,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_029",
+      "name": "Northman Marksman",
+      "tier": "Standard",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 38,
+      "ttrpg_hp": 58,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Command (+1d4 ally buff)"
+      ],
+      "actions": [
+        {
+          "name": "Crossbow Volley",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Longsword (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_030",
+      "name": "Orcish Pirate",
+      "tier": "Standard",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 65,
+      "ttrpg_hp": 100,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Keen Eye",
+        "Sure Footed",
+        "Aggressive"
+      ],
+      "actions": [
+        {
+          "name": "Flintlock / Rapier (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Parry (+2 AC)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_031",
+      "name": "Undead Pirate",
+      "tier": "Standard",
+      "source_cr": "3",
+      "spawn_level_min": 4,
+      "spawn_level_max": 6,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 11,
+      "ttrpg_ac": 13,
+      "app_hp": 72,
+      "ttrpg_hp": 110,
+      "speed": 30,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Resilient (Undead Fortitude)",
+        "Scramble"
+      ],
+      "actions": [
+        {
+          "name": "Flintlock / Rapier (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Parry (+2 AC)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_032",
+      "name": "Dancing Spellsword",
+      "tier": "Boss",
+      "source_cr": "4",
+      "spawn_level_min": 5,
+      "spawn_level_max": 7,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 12,
+      "ttrpg_ac": 14,
+      "app_hp": 84,
+      "ttrpg_hp": 130,
+      "speed": 45,
+      "immunities": [],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Dancing",
+        "Fey Agility",
+        "Blink",
+        "Villain & Lair Actions (Flash Step, Dispel Flames, Bale-Light revive)"
+      ],
+      "actions": [
+        {
+          "name": "Brilliant Scimitar",
+          "type": "melee",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Radiant",
+          "effect": null
+        },
+        {
+          "name": "Cold Fire Blast",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Cold",
+          "effect": "Slow + no reaction"
+        }
+      ],
+      "reactions": [
+        "Flashing Strike: Blinded on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_033",
+      "name": "Gargantuan Black Bear",
+      "tier": "Boss",
+      "source_cr": "4",
+      "spawn_level_min": 5,
+      "spawn_level_max": 7,
+      "creature_type": "Beast",
+      "size": "Gargantuan",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 72,
+      "ttrpg_hp": 110,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Aggressive",
+        "Keen Smell",
+        "Villain Actions (Charge, Growl, 12 Thunder Roar)"
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 13,
+          "app_scaled_dmg": 6,
+          "damage_type": "Piercing",
+          "effect": null
+        },
+        {
+          "name": "Claws",
+          "type": "melee",
+          "ttrpg_avg_dmg": 12,
+          "app_scaled_dmg": 5,
+          "damage_type": "Slashing",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_034",
+      "name": "Klown Master Archer",
+      "tier": "Elite",
+      "source_cr": "4",
+      "spawn_level_min": 5,
+      "spawn_level_max": 7,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 46,
+      "ttrpg_hp": 71,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Acrobatic Vault",
+        "High Ground Precision",
+        "Springstep"
+      ],
+      "actions": [
+        {
+          "name": "Masterwork Longbow (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 11,
+          "app_scaled_dmg": 5,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        },
+        {
+          "name": "Shortsword (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Pinning Riposte: Restrained (DC 14)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_035",
+      "name": "Klown Master Thief",
+      "tier": "Elite",
+      "source_cr": "4",
+      "spawn_level_min": 5,
+      "spawn_level_max": 7,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 42,
+      "ttrpg_hp": 65,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Acrobatic Vault",
+        "Sneak Attack (+10)",
+        "Nimble Escape"
+      ],
+      "actions": [
+        {
+          "name": "Masterwork Dagger (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 6,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": "Snatch item"
+        }
+      ],
+      "reactions": [
+        "Sleight-of-Hand Riposte: Steal item + vault"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_036",
+      "name": "Northman Alchemist",
+      "tier": "Boss",
+      "source_cr": "4",
+      "spawn_level_min": 5,
+      "spawn_level_max": 7,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 66,
+      "ttrpg_hp": 101,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Fire"
+      ],
+      "vulnerabilities": [
+        "Acid"
+      ],
+      "traits": [
+        "Magic Resistance",
+        "Call Reinforcements",
+        "Villain & Lair Actions (Summon Drakes/Wardens, 1HP revive)"
+      ],
+      "actions": [
+        {
+          "name": "Vial of Arctic Fire (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 12,
+          "app_scaled_dmg": 5,
+          "damage_type": "Bludgeoning/Cold",
+          "effect": null
+        },
+        {
+          "name": "Arctic Rapier (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 14,
+          "app_scaled_dmg": 6,
+          "damage_type": "Piercing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Vaporous Reposition: Move 20ft on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_037",
+      "name": "Thundergun Colossus (CR 4)",
+      "tier": "Boss",
+      "source_cr": "4",
+      "spawn_level_min": 5,
+      "spawn_level_max": 7,
+      "creature_type": "Construct",
+      "size": "Huge",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 98,
+      "ttrpg_hp": 150,
+      "speed": 30,
+      "immunities": [
+        "Psychic",
+        "Poison"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "traits": [
+        "Broken Revival (revive at 75 HP)",
+        "3 Legendary Actions"
+      ],
+      "actions": [
+        {
+          "name": "Thundergun",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 14,
+          "app_scaled_dmg": 6,
+          "damage_type": "Thunder",
+          "effect": null
+        },
+        {
+          "name": "Stomp",
+          "type": "melee",
+          "ttrpg_avg_dmg": 27,
+          "app_scaled_dmg": 12,
+          "damage_type": "Bludgeoning",
+          "effect": "Restrained (DC 15)"
+        }
+      ],
+      "reactions": [
+        "Swat: Push 20ft + Prone"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_038",
+      "name": "Frost Knight",
+      "tier": "Elite",
+      "source_cr": "5",
+      "spawn_level_min": 6,
+      "spawn_level_max": 8,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 52,
+      "ttrpg_hp": 80,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Frost Armor (9 cold aura)",
+        "Shield Strike (7 bludg + prone)"
+      ],
+      "actions": [
+        {
+          "name": "Longsword (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Wide Sweep",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Parry (+3 AC)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_039",
+      "name": "Grand White-Necromancer",
+      "tier": "Boss",
+      "source_cr": "5",
+      "spawn_level_min": 6,
+      "spawn_level_max": 8,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 80,
+      "ttrpg_hp": 123,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Warcaster",
+        "Essence Transfusion (heal)",
+        "7th-lvl Caster (Siphon spells, Sickening Radiance)"
+      ],
+      "actions": [
+        {
+          "name": "Dagger",
+          "type": "melee",
+          "ttrpg_avg_dmg": 5,
+          "app_scaled_dmg": 2,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Minor Counterspell (lvl 3 or less)"
+      ],
+      "loot_table": [
+        "Vessel of the Souldrinker"
+      ]
+    },
+    {
+      "id": "MON_040",
+      "name": "Klown Mage",
+      "tier": "Elite",
+      "source_cr": "5",
+      "spawn_level_min": 6,
+      "spawn_level_max": 8,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 49,
+      "ttrpg_hp": 75,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Acrobatics (jump on spell hit)",
+        "Nimble Escape",
+        "Warcaster",
+        "7th-lvl Caster"
+      ],
+      "actions": [
+        {
+          "name": "Chill Touch",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Quarterstaff",
+          "type": "melee",
+          "ttrpg_avg_dmg": 4,
+          "app_scaled_dmg": 2,
+          "damage_type": "Bludgeoning",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Harlequin Riposte (Chill Touch OA)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_041",
+      "name": "Hobgoblin Bosun",
+      "tier": "Elite",
+      "source_cr": "5",
+      "spawn_level_min": 6,
+      "spawn_level_max": 8,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 90,
+      "ttrpg_hp": 138,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Martial Advantage (+13 dmg)",
+        "Leadership (+1d4 ally aura)"
+      ],
+      "actions": [
+        {
+          "name": "Flintlock / Rapier (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Return Fire: Ally shoots attacker"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_042",
+      "name": "Sentinel of Dawn",
+      "tier": "Boss",
+      "source_cr": "5",
+      "spawn_level_min": 6,
+      "spawn_level_max": 8,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 94,
+      "ttrpg_hp": 145,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Lightning"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "traits": [
+        "Magic Resistance",
+        "Lunge",
+        "Villain & Lair Actions (Shining Comet, Lightning Slash, Holy Aegis)"
+      ],
+      "actions": [
+        {
+          "name": "Halberd (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Slashing",
+          "effect": "Prone (DC 14)"
+        },
+        {
+          "name": "Metal Debris (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Bludgeoning",
+          "effect": "Daze (DC 14)"
+        }
+      ],
+      "reactions": [
+        "Slash: Stop movement"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_043",
+      "name": "Dark Wizard",
+      "tier": "Elite",
+      "source_cr": "6",
+      "spawn_level_min": 7,
+      "spawn_level_max": 9,
+      "creature_type": "Aberration",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 99,
+      "ttrpg_hp": 153,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Misty Step"
+      ],
+      "actions": [
+        {
+          "name": "Dark Bolt (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 12,
+          "app_scaled_dmg": 5,
+          "damage_type": "Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Force Wave",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 16,
+          "app_scaled_dmg": 7,
+          "damage_type": "Force",
+          "effect": "Push 10ft"
+        }
+      ],
+      "reactions": [
+        "Dark Counterspell"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_044",
+      "name": "The Shadow Striker: Ninja",
+      "tier": "Boss",
+      "source_cr": "6",
+      "spawn_level_min": 7,
+      "spawn_level_max": 9,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 72,
+      "ttrpg_hp": 110,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [
+        "Poison",
+        "Psychic"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Quick Steps",
+        "Villain Actions (Ghost Step, Smoke Bomb, Silent Killer)"
+      ],
+      "actions": [
+        {
+          "name": "Screaming Blade",
+          "type": "melee",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing/Psychic",
+          "effect": "Frightened"
+        },
+        {
+          "name": "Psychic Dart",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing/Psychic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Flash Power: Force attack reroll"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_045",
+      "name": "Plague Reaver",
+      "tier": "Boss",
+      "source_cr": "6",
+      "spawn_level_min": 7,
+      "spawn_level_max": 9,
+      "creature_type": "Monstrosity",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 104,
+      "ttrpg_hp": 160,
+      "speed": 35,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Stench (Poison aura)",
+        "Toxic Blood (5 poison thorns)",
+        "Miasma",
+        "Villain & Lair Actions (Cloud of Flies, Rotting Breath, Viral Fog)"
+      ],
+      "actions": [
+        {
+          "name": "Mucus Spit",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Poison/Acid",
+          "effect": "Slimy Doom"
+        },
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing/Necrotic",
+          "effect": "Filth Fever"
+        },
+        {
+          "name": "Claw",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing/Poison",
+          "effect": "Seizure"
+        }
+      ],
+      "reactions": [
+        "Viral Blessing: Disadv on next Con save"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_046",
+      "name": "Blade Dancer",
+      "tier": "Elite",
+      "source_cr": "7",
+      "spawn_level_min": 8,
+      "spawn_level_max": 10,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 110,
+      "ttrpg_hp": 170,
+      "speed": 30,
+      "immunities": [
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Master Evasion",
+        "Bladed Belt (7 slashing aura)",
+        "Fancy Footwork"
+      ],
+      "actions": [
+        {
+          "name": "Rapier (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing",
+          "effect": null
+        },
+        {
+          "name": "Scimitar",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Slashing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Whirling Evade: Move 20ft on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_047",
+      "name": "Klown Soul Jester",
+      "tier": "Elite",
+      "source_cr": "7",
+      "spawn_level_min": 8,
+      "spawn_level_max": 10,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 60,
+      "ttrpg_hp": 93,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Altar-Healer",
+        "Empowered Cantrips",
+        "7th-lvl Cleric (Spirit Guardians, Revivify, Death Ward)"
+      ],
+      "actions": [
+        {
+          "name": "Mace of Discordance",
+          "type": "melee",
+          "ttrpg_avg_dmg": 12,
+          "app_scaled_dmg": 5,
+          "damage_type": "Bludgeoning/Radiant",
+          "effect": "Dispel Magic (3/day)"
+        }
+      ],
+      "reactions": [
+        "Hatred is a Shield: Grant adv/disadv"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_048",
+      "name": "Magma Wurm",
+      "tier": "Elite",
+      "source_cr": "7",
+      "spawn_level_min": 8,
+      "spawn_level_max": 10,
+      "creature_type": "Elemental",
+      "size": "Large",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 109,
+      "ttrpg_hp": 168,
+      "speed": 30,
+      "immunities": [
+        "Fire",
+        "Nonmagical bludgeoning"
+      ],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "traits": [
+        "Magma Armor (9 fire thorns + disarm)",
+        "Scorching Dash (restrain)"
+      ],
+      "actions": [
+        {
+          "name": "Magma Boulder (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Bludgeoning/Fire",
+          "effect": "Ignite DoT"
+        },
+        {
+          "name": "Bite (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 16,
+          "app_scaled_dmg": 7,
+          "damage_type": "Piercing/Fire",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Absorb Magic: Gain temp HP on spell cast"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_049",
+      "name": "Vampire Scoundrel",
+      "tier": "Boss",
+      "source_cr": "7",
+      "spawn_level_min": 8,
+      "spawn_level_max": 10,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 47,
+      "ttrpg_hp": 72,
+      "speed": 30,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Regeneration (5 HP)",
+        "Relentless",
+        "Villain & Lair Actions (Weave, Overbite, Blood Mist)"
+      ],
+      "actions": [
+        {
+          "name": "Rapier (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing",
+          "effect": null
+        },
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Piercing",
+          "effect": "Frightened"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_050",
+      "name": "Arcane Swordsman",
+      "tier": "Boss",
+      "source_cr": "8",
+      "spawn_level_min": 9,
+      "spawn_level_max": 11,
+      "creature_type": "Aberration",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 104,
+      "ttrpg_hp": 160,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Evasion (spells)",
+        "Flash Step",
+        "Villain & Lair Actions (Repulse, Screaming Attack, Arcane Bladestorm)"
+      ],
+      "actions": [
+        {
+          "name": "Longsword",
+          "type": "melee",
+          "ttrpg_avg_dmg": 11,
+          "app_scaled_dmg": 5,
+          "damage_type": "Slashing/Lightning",
+          "effect": null
+        },
+        {
+          "name": "Spellblast",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 15,
+          "app_scaled_dmg": 7,
+          "damage_type": "Psychic",
+          "effect": "Daze (DC 16)"
+        }
+      ],
+      "reactions": [
+        "Parry (+4 AC)"
+      ],
+      "loot_table": [
+        "Blade of the Arcane Scholar"
+      ]
+    },
+    {
+      "id": "MON_051",
+      "name": "First Mate",
+      "tier": "Elite",
+      "source_cr": "8",
+      "spawn_level_min": 9,
+      "spawn_level_max": 11,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 120,
+      "ttrpg_hp": 185,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Pack Tactics",
+        "Sneak Attack (+14)",
+        "Gunner",
+        "Command"
+      ],
+      "actions": [
+        {
+          "name": "Twin Pistols (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Piercing/Fire",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Discipline: Shoot ally to reroll"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_052",
+      "name": "Hateful Knight",
+      "tier": "Boss",
+      "source_cr": "8",
+      "spawn_level_min": 9,
+      "spawn_level_max": 11,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 110,
+      "ttrpg_hp": 170,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Gaze of Hate (daze cone)",
+        "Villain & Lair Actions (Brutal Charge, Aura of Hate, Desecration)"
+      ],
+      "actions": [
+        {
+          "name": "Glaive (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 17,
+          "app_scaled_dmg": 8,
+          "damage_type": "Slashing/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Parry (+3 AC)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_053",
+      "name": "Vampire Spawn Guardian",
+      "tier": "Elite",
+      "source_cr": "8",
+      "spawn_level_min": 9,
+      "spawn_level_max": 11,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 104,
+      "ttrpg_hp": 160,
+      "speed": 30,
+      "immunities": [
+        "Poison",
+        "Necrotic",
+        "Psychic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Magic Resistance",
+        "Tactical Retreat"
+      ],
+      "actions": [
+        {
+          "name": "Masterwork Longsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 17,
+          "app_scaled_dmg": 8,
+          "damage_type": "Slashing/Poison",
+          "effect": null
+        },
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 7,
+          "app_scaled_dmg": 3,
+          "damage_type": "Piercing",
+          "effect": "Max HP drain + heal"
+        }
+      ],
+      "reactions": [
+        "Interpose: Force reroll"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_054",
+      "name": "Dynamo Construct",
+      "tier": "Boss",
+      "source_cr": "9",
+      "spawn_level_min": 10,
+      "spawn_level_max": 12,
+      "creature_type": "Construct",
+      "size": "Large",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 161,
+      "ttrpg_hp": 248,
+      "speed": 25,
+      "immunities": [
+        "Lightning",
+        "Psychic",
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Overload (10 lightning aura)",
+        "Villain & Lair Actions (Static Blink, Lightning Vortex, Galvanized Arc)"
+      ],
+      "actions": [
+        {
+          "name": "Lightning Lash (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Lightning",
+          "effect": "Pull"
+        },
+        {
+          "name": "Storm Bolt (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 8,
+          "app_scaled_dmg": 4,
+          "damage_type": "Lightning",
+          "effect": "Slow"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_055",
+      "name": "Klown Troop Master",
+      "tier": "Elite",
+      "source_cr": "9",
+      "spawn_level_min": 10,
+      "spawn_level_max": 12,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 66,
+      "ttrpg_hp": 102,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Pack Tactics",
+        "Warlord's Leadership",
+        "Incite Frenzy",
+        "Command"
+      ],
+      "actions": [
+        {
+          "name": "Greatsword of the Laughing God (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 18,
+          "app_scaled_dmg": 8,
+          "damage_type": "Slashing/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Parry (+3 AC)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_056",
+      "name": "Young of Morkai",
+      "tier": "Mythic Boss",
+      "source_cr": "9",
+      "spawn_level_min": 10,
+      "spawn_level_max": 12,
+      "creature_type": "Monstrosity",
+      "size": "Large",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 130,
+      "ttrpg_hp": 200,
+      "speed": 40,
+      "immunities": [
+        "Psychic",
+        "Necrotic",
+        "Poison"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Twin-Headed Advantage (+21 nec + drain)",
+        "3 Legendary Actions",
+        "Mythic Phase: Avatar of Morkai (+200 HP)"
+      ],
+      "actions": [
+        {
+          "name": "Bite of Morkai (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 18,
+          "app_scaled_dmg": 8,
+          "damage_type": "Piercing/Psychic",
+          "effect": "Prone"
+        },
+        {
+          "name": "Howl from Beyond",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 33,
+          "app_scaled_dmg": 15,
+          "damage_type": "Psychic",
+          "effect": "Frightened"
+        }
+      ],
+      "reactions": [
+        "Nip: Grapple on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_057",
+      "name": "Dark Monk",
+      "tier": "Boss",
+      "source_cr": "10",
+      "spawn_level_min": 11,
+      "spawn_level_max": 13,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 130,
+      "ttrpg_hp": 200,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Evasion",
+        "Villain Actions (Step on Wind, Star Fall, Wind Strike)"
+      ],
+      "actions": [
+        {
+          "name": "Powerful Strike (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Force",
+          "effect": "Prone"
+        },
+        {
+          "name": "Force Blast (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 9,
+          "app_scaled_dmg": 4,
+          "damage_type": "Force",
+          "effect": "Poisoned"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_058",
+      "name": "Elven Templar",
+      "tier": "Elite",
+      "source_cr": "10",
+      "spawn_level_min": 11,
+      "spawn_level_max": 13,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 124,
+      "ttrpg_hp": 190,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Magical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Mage Slayer",
+        "Magic Resistance",
+        "Legendary Resistance (3/day)"
+      ],
+      "actions": [
+        {
+          "name": "Masterwork Longsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 22,
+          "app_scaled_dmg": 10,
+          "damage_type": "Slashing/Force",
+          "effect": null
+        },
+        {
+          "name": "Anti-Spell Cone",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 33,
+          "app_scaled_dmg": 15,
+          "damage_type": "Psychic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Anti-Casting Strike"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_059",
+      "name": "The Klown Assassin",
+      "tier": "Boss",
+      "source_cr": "10",
+      "spawn_level_min": 11,
+      "spawn_level_max": 13,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 72,
+      "ttrpg_hp": 110,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Greater Evasion",
+        "Sneak Attack (+14)",
+        "Villain Actions (Shadow Call, Blinding Powder, Ghost Assassinate)"
+      ],
+      "actions": [
+        {
+          "name": "Masterwork Rapier / Longbow (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 15,
+          "app_scaled_dmg": 7,
+          "damage_type": "Piercing/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Vicious Riposte: Melee OA on approach"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_060",
+      "name": "GunSlinger",
+      "tier": "Boss",
+      "source_cr": "11",
+      "spawn_level_min": 12,
+      "spawn_level_max": 14,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 208,
+      "ttrpg_hp": 320,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "GunSlinger",
+        "Warning Shot (daze)",
+        "Villain & Lair Actions (Gun Smoke, Distracting Explosive, Free shot)"
+      ],
+      "actions": [
+        {
+          "name": "Magic Revolver (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 18,
+          "app_scaled_dmg": 8,
+          "damage_type": "Piercing/Force",
+          "effect": "Slow"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_061",
+      "name": "Troll Arcane Scholar",
+      "tier": "Boss",
+      "source_cr": "11",
+      "spawn_level_min": 12,
+      "spawn_level_max": 14,
+      "creature_type": "Giant",
+      "size": "Large",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 162,
+      "ttrpg_hp": 250,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Regeneration (10 HP)",
+        "3 Action Point Spellcasting",
+        "Villain & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Acid Comet",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 27,
+          "app_scaled_dmg": 12,
+          "damage_type": "Acid",
+          "effect": null
+        },
+        {
+          "name": "Arcane Bolt",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 11,
+          "app_scaled_dmg": 5,
+          "damage_type": "Force",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Counterspell"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_062",
+      "name": "Undead Pirate Captain",
+      "tier": "Boss",
+      "source_cr": "11",
+      "spawn_level_min": 12,
+      "spawn_level_max": 14,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 124,
+      "ttrpg_hp": 190,
+      "speed": 30,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Resilient Mettle",
+        "Villain Actions (Focus Fire, Abandon Ship, Powder Keg 36 fire)"
+      ],
+      "actions": [
+        {
+          "name": "Cursed Cutlass (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 18,
+          "app_scaled_dmg": 8,
+          "damage_type": "Slashing/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Hand Cannon",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 11,
+          "app_scaled_dmg": 5,
+          "damage_type": "Piercing",
+          "effect": "Push/Prone"
+        }
+      ],
+      "reactions": [
+        "Master Parry (+4 AC + Riposte)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_063",
+      "name": "Northern FrostBiter",
+      "tier": "Boss",
+      "source_cr": "12",
+      "spawn_level_min": 13,
+      "spawn_level_max": 15,
+      "creature_type": "Aberration",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 162,
+      "ttrpg_hp": 250,
+      "speed": 30,
+      "immunities": [
+        "Poison",
+        "Cold"
+      ],
+      "resistances": [
+        "Fire"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Villain & Lair Actions (Summon Wyverns, Avalanche, Freezing Fog)"
+      ],
+      "actions": [
+        {
+          "name": "Psychic Claws (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 14,
+          "app_scaled_dmg": 6,
+          "damage_type": "Slashing/Psychic",
+          "effect": null
+        },
+        {
+          "name": "Frigid Breath",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 15,
+          "app_scaled_dmg": 7,
+          "damage_type": "Cold",
+          "effect": "Daze"
+        }
+      ],
+      "reactions": [
+        "Snow Blind"
+      ],
+      "loot_table": [
+        "Wyrm-Caller's Torc",
+        "Helm of the White Avalanche"
+      ]
+    },
+    {
+      "id": "MON_064",
+      "name": "Silent Assassin",
+      "tier": "Elite",
+      "source_cr": "12",
+      "spawn_level_min": 13,
+      "spawn_level_max": 15,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 158,
+      "ttrpg_hp": 243,
+      "speed": 45,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Shadow Invisibility",
+        "Evasion",
+        "Skirmisher"
+      ],
+      "actions": [
+        {
+          "name": "Rapier (x3-4)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Piercing/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Toxic Shot",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Poison",
+          "effect": "Daze"
+        }
+      ],
+      "reactions": [
+        "Poison Mist"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_065",
+      "name": "Unspeakable Horror",
+      "tier": "Boss",
+      "source_cr": "12",
+      "spawn_level_min": 13,
+      "spawn_level_max": 15,
+      "creature_type": "Aberration",
+      "size": "Large",
+      "defense": 13,
+      "ttrpg_ac": 15,
+      "app_hp": 169,
+      "ttrpg_hp": 260,
+      "speed": 30,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [
+        "Physical"
+      ],
+      "vulnerabilities": [
+        "Psychic"
+      ],
+      "traits": [
+        "All-Around Vision",
+        "Aura of Aberrant Whispering",
+        "Villain & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Tentacle (x4)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Bludgeoning/Psychic",
+          "effect": "Grapple/Restrain"
+        }
+      ],
+      "reactions": [
+        "Eldritch Thrust: Reroll + disadv"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_066",
+      "name": "Grand Archer",
+      "tier": "Boss",
+      "source_cr": "13",
+      "spawn_level_min": 14,
+      "spawn_level_max": 16,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 169,
+      "ttrpg_hp": 260,
+      "speed": 40,
+      "immunities": [
+        "Poison",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Evasion",
+        "Flyby",
+        "3 Legendary Actions"
+      ],
+      "actions": [
+        {
+          "name": "+2 Longbow (x4)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 18,
+          "app_scaled_dmg": 8,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        },
+        {
+          "name": "Grand Volley",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 44,
+          "app_scaled_dmg": 20,
+          "damage_type": "Piercing",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Quick Strike: Counterattack on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_067",
+      "name": "Skull Taker",
+      "tier": "Elite",
+      "source_cr": "13",
+      "spawn_level_min": 14,
+      "spawn_level_max": 16,
+      "creature_type": "Humanoid",
+      "size": "Large",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 169,
+      "ttrpg_hp": 260,
+      "speed": 30,
+      "immunities": [
+        "Necrotic",
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Radiant"
+      ],
+      "vulnerabilities": [
+        "Cold"
+      ],
+      "traits": [
+        "Executioner",
+        "Charge"
+      ],
+      "actions": [
+        {
+          "name": "Executioner's Axe (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 43,
+          "app_scaled_dmg": 19,
+          "damage_type": "Slashing/Necrotic",
+          "effect": "Frightened"
+        }
+      ],
+      "reactions": [
+        "Death's Parry (-8 dmg)"
+      ],
+      "loot_table": [
+        "Executioner's Reaping Axe"
+      ]
+    },
+    {
+      "id": "MON_068",
+      "name": "War Chanter",
+      "tier": "Elite",
+      "source_cr": "13",
+      "spawn_level_min": 14,
+      "spawn_level_max": 16,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 168,
+      "ttrpg_hp": 258,
+      "speed": 30,
+      "immunities": [
+        "Necrotic",
+        "Radiant"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "War Mage",
+        "Battle Chant (disadv vs attacks)"
+      ],
+      "actions": [
+        {
+          "name": "Devil Drum (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Psychic/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "War Call",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Psychic",
+          "effect": "Frightened"
+        }
+      ],
+      "reactions": [
+        "Silvery Barbs: Force reroll"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_069",
+      "name": "Chaos Blade-Master",
+      "tier": "Elite",
+      "source_cr": "14",
+      "spawn_level_min": 15,
+      "spawn_level_max": 17,
+      "creature_type": "Aberration",
+      "size": "Medium",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 177,
+      "ttrpg_hp": 273,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Legendary Resistance (3/day)",
+        "Iron Cross Step"
+      ],
+      "actions": [
+        {
+          "name": "Chaos Greatsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Slashing/Force",
+          "effect": null
+        },
+        {
+          "name": "Chaos Beam",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 17,
+          "app_scaled_dmg": 8,
+          "damage_type": "Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Chaos Blade (+5 AC vs ranged)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_070",
+      "name": "Lightning Monk",
+      "tier": "Boss",
+      "source_cr": "14",
+      "spawn_level_min": 15,
+      "spawn_level_max": 17,
+      "creature_type": "Elemental",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 174,
+      "ttrpg_hp": 268,
+      "speed": 40,
+      "immunities": [
+        "Lightning"
+      ],
+      "resistances": [
+        "Thunder"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Evasion",
+        "Magic Resistance",
+        "Legendary Resistance (3/day)",
+        "Static Aura (9 lightning)",
+        "Villain & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Lightning Strike (x5)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 10,
+          "app_scaled_dmg": 4,
+          "damage_type": "Bludgeoning/Lightning",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Lightning Flashes: Reroll ranged attack"
+      ],
+      "loot_table": [
+        "Gauntlets of the Fulgurant Strike",
+        "Cloak of the Funnel Cloud"
+      ]
+    },
+    {
+      "id": "MON_071",
+      "name": "Radioactive Hydra",
+      "tier": "Boss",
+      "source_cr": "14",
+      "spawn_level_min": 15,
+      "spawn_level_max": 17,
+      "creature_type": "Monstrosity",
+      "size": "Huge",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 182,
+      "ttrpg_hp": 280,
+      "speed": 25,
+      "immunities": [
+        "Radiant",
+        "Necrotic",
+        "Poison"
+      ],
+      "resistances": [
+        "Nonmagical physical",
+        "Fire"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Multiheaded (8 heads)",
+        "Head Regeneration",
+        "Legendary Resistance (3/day)",
+        "Atomic Aura (7 rad)",
+        "3 Legendary Actions"
+      ],
+      "actions": [
+        {
+          "name": "Bite (per head)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 13,
+          "app_scaled_dmg": 6,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        },
+        {
+          "name": "Atomic Breath",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 44,
+          "app_scaled_dmg": 20,
+          "damage_type": "Necrotic",
+          "effect": "Max HP drain + Exhaustion"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_072",
+      "name": "Draconis Rex",
+      "tier": "Boss",
+      "source_cr": "15",
+      "spawn_level_min": 16,
+      "spawn_level_max": 18,
+      "creature_type": "Dragon",
+      "size": "Large",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 188,
+      "ttrpg_hp": 290,
+      "speed": 40,
+      "immunities": [
+        "Poison",
+        "Acid"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Magic Resistance",
+        "3 Legendary Actions"
+      ],
+      "actions": [
+        {
+          "name": "Bite (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 38,
+          "app_scaled_dmg": 17,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        },
+        {
+          "name": "Venomous Spray",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 48,
+          "app_scaled_dmg": 22,
+          "damage_type": "Poison/Acid",
+          "effect": "Daze"
+        }
+      ],
+      "reactions": [
+        "Acid Spit: Blinded on miss"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_073",
+      "name": "Master Executioner",
+      "tier": "Elite",
+      "source_cr": "15",
+      "spawn_level_min": 16,
+      "spawn_level_max": 18,
+      "creature_type": "Humanoid",
+      "size": "Large",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 177,
+      "ttrpg_hp": 273,
+      "speed": 40,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (4/day)",
+        "Magic Resistance"
+      ],
+      "actions": [
+        {
+          "name": "Greatsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 42,
+          "app_scaled_dmg": 19,
+          "damage_type": "Slashing/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Longbow (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 40,
+          "app_scaled_dmg": 18,
+          "damage_type": "Piercing/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Parry (+5 AC)"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_074",
+      "name": "Mutated Frost Rat",
+      "tier": "Boss",
+      "source_cr": "15",
+      "spawn_level_min": 16,
+      "spawn_level_max": 18,
+      "creature_type": "Beast",
+      "size": "Huge",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 169,
+      "ttrpg_hp": 260,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Villain Actions (Scurry, Chilling Fog, Icy Aura)"
+      ],
+      "actions": [
+        {
+          "name": "Claws (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 26,
+          "app_scaled_dmg": 12,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 37,
+          "app_scaled_dmg": 17,
+          "damage_type": "Bludgeoning/Cold",
+          "effect": null
+        },
+        {
+          "name": "Breath",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 45,
+          "app_scaled_dmg": 20,
+          "damage_type": "Cold",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_075",
+      "name": "Death Sniper",
+      "tier": "Elite",
+      "source_cr": "16",
+      "spawn_level_min": 17,
+      "spawn_level_max": 19,
+      "creature_type": "Monstrosity",
+      "size": "Medium",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 195,
+      "ttrpg_hp": 300,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Necrotic",
+        "Lightning",
+        "Cold",
+        "Fire"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Magic Resistance",
+        "Evasion",
+        "Misty Step"
+      ],
+      "actions": [
+        {
+          "name": "Longbow (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 31,
+          "app_scaled_dmg": 14,
+          "damage_type": "Piercing/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Hidden Dagger (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 35,
+          "app_scaled_dmg": 16,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_076",
+      "name": "Fell Wargod",
+      "tier": "Boss",
+      "source_cr": "16",
+      "spawn_level_min": 17,
+      "spawn_level_max": 19,
+      "creature_type": "Humanoid",
+      "size": "Large",
+      "defense": 15,
+      "ttrpg_ac": 18,
+      "app_hp": 202,
+      "ttrpg_hp": 310,
+      "speed": 30,
+      "immunities": [
+        "Poison",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Villain & Lair Actions (Fell Champion, Big Swing, Fell Powered)"
+      ],
+      "actions": [
+        {
+          "name": "Greataxe of Fel (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 33,
+          "app_scaled_dmg": 15,
+          "damage_type": "Slashing/Poison/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Fel Magic (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 33,
+          "app_scaled_dmg": 15,
+          "damage_type": "Psychic/Poison",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": [
+        "Potion of the Fel Continuum",
+        "Splitter of the Fell Vanguard"
+      ]
+    },
+    {
+      "id": "MON_077",
+      "name": "Living Hive / Mythic Swarm",
+      "tier": "Mythic Boss",
+      "source_cr": "16",
+      "spawn_level_min": 17,
+      "spawn_level_max": 19,
+      "creature_type": "Monstrosity",
+      "size": "Large",
+      "defense": 14,
+      "ttrpg_ac": 16,
+      "app_hp": 211,
+      "ttrpg_hp": 325,
+      "speed": 20,
+      "immunities": [
+        "Necrotic",
+        "Psychic",
+        "Poison"
+      ],
+      "resistances": [
+        "Piercing",
+        "Slashing"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Swarm Shield",
+        "Blood Fly Swarm (13 nec aura)",
+        "Mythic Phase (+325 HP)"
+      ],
+      "actions": [
+        {
+          "name": "Blood Fly Whip (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 22,
+          "app_scaled_dmg": 10,
+          "damage_type": "Slashing/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Blood Fly Javelin (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 27,
+          "app_scaled_dmg": 12,
+          "damage_type": "Piercing/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_078",
+      "name": "Dark Phoenix / Shadow Rebirth",
+      "tier": "Mythic Boss",
+      "source_cr": "17",
+      "spawn_level_min": 18,
+      "spawn_level_max": 20,
+      "creature_type": "Monstrosity",
+      "size": "Large",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 211,
+      "ttrpg_hp": 325,
+      "speed": 50,
+      "immunities": [
+        "Fire",
+        "Necrotic",
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Dark Fire Aura (25 fire/nec)",
+        "Mythic Phase: Shadow of the Phoenix (+325 HP)"
+      ],
+      "actions": [
+        {
+          "name": "Claws / Bite / Hurl Dark Fire (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 20,
+          "app_scaled_dmg": 9,
+          "damage_type": "Fire/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_079",
+      "name": "The Shadow King",
+      "tier": "Boss",
+      "source_cr": "17",
+      "spawn_level_min": 18,
+      "spawn_level_max": 20,
+      "creature_type": "Demon",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 208,
+      "ttrpg_hp": 320,
+      "speed": 30,
+      "immunities": [
+        "Lightning",
+        "Cold",
+        "Poison"
+      ],
+      "resistances": [
+        "Acid",
+        "Fire",
+        "Necrotic",
+        "Thunder",
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Incorporeal Movement",
+        "Villain & Lair Actions (Summon Demons, Assassins, Shadow Dragon)"
+      ],
+      "actions": [
+        {
+          "name": "Claw (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 36,
+          "app_scaled_dmg": 16,
+          "damage_type": "Necrotic/Psychic",
+          "effect": null
+        },
+        {
+          "name": "Shadow Bolt",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 38,
+          "app_scaled_dmg": 17,
+          "damage_type": "Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_080",
+      "name": "Warlord",
+      "tier": "Boss",
+      "source_cr": "17",
+      "spawn_level_min": 18,
+      "spawn_level_max": 20,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 195,
+      "ttrpg_hp": 300,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "-6 dmg from spells",
+        "Villain Actions (War Cry, Blood Poison, Ground Slam)"
+      ],
+      "actions": [
+        {
+          "name": "Corrosive Glaive (x4)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 26,
+          "app_scaled_dmg": 12,
+          "damage_type": "Slashing/Acid",
+          "effect": null
+        },
+        {
+          "name": "Hells Blast (x4)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 30,
+          "app_scaled_dmg": 14,
+          "damage_type": "Fire/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_081",
+      "name": "High Lord of Thrayan Nightmare",
+      "tier": "Boss",
+      "source_cr": "18",
+      "spawn_level_min": 19,
+      "spawn_level_max": 21,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 221,
+      "ttrpg_hp": 340,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Magic Resistance",
+        "Villain & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Dark Strike (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 24,
+          "app_scaled_dmg": 11,
+          "damage_type": "Necrotic",
+          "effect": "Max HP drain"
+        },
+        {
+          "name": "Induce Nightmare (x3)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 24,
+          "app_scaled_dmg": 11,
+          "damage_type": "Psychic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": [
+        "Staff of the Thrayan Oneiromancer"
+      ]
+    },
+    {
+      "id": "MON_082",
+      "name": "Invisible Trickster",
+      "tier": "Elite",
+      "source_cr": "18",
+      "spawn_level_min": 19,
+      "spawn_level_max": 21,
+      "creature_type": "Monstrosity",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 231,
+      "ttrpg_hp": 355,
+      "speed": 30,
+      "immunities": [
+        "Poison",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "traits": [
+        "Darkness Invisibility"
+      ],
+      "actions": [
+        {
+          "name": "Trickery of the Despised",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 53,
+          "app_scaled_dmg": 24,
+          "damage_type": "Psychic",
+          "effect": "Confusion (random targets)"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_083",
+      "name": "Soldier of Slaughter",
+      "tier": "Boss",
+      "source_cr": "19",
+      "spawn_level_min": 20,
+      "spawn_level_max": 22,
+      "creature_type": "Giant",
+      "size": "Large",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 228,
+      "ttrpg_hp": 350,
+      "speed": 35,
+      "immunities": [
+        "Necrotic",
+        "Poison"
+      ],
+      "resistances": [
+        "Physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Blood Fanatic",
+        "Blood Frenzy",
+        "Villain & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Greataxe of Bleeding (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 21,
+          "app_scaled_dmg": 9,
+          "damage_type": "Slashing/Necrotic",
+          "effect": "Bleed + max HP drain"
+        },
+        {
+          "name": "Blood Boil",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 60,
+          "app_scaled_dmg": 27,
+          "damage_type": "Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_084",
+      "name": "Star Speaker",
+      "tier": "Elite",
+      "source_cr": "19",
+      "spawn_level_min": 20,
+      "spawn_level_max": 22,
+      "creature_type": "Aberration",
+      "size": "Medium",
+      "defense": 14,
+      "ttrpg_ac": 17,
+      "app_hp": 260,
+      "ttrpg_hp": 400,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Fire",
+        "Lightning",
+        "Cold",
+        "Necrotic",
+        "Radiant"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Magic Resistance",
+        "Misty Step"
+      ],
+      "actions": [
+        {
+          "name": "Star Bolt",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 36,
+          "app_scaled_dmg": 16,
+          "damage_type": "Force",
+          "effect": null
+        },
+        {
+          "name": "Star Fall",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 36,
+          "app_scaled_dmg": 16,
+          "damage_type": "Force",
+          "effect": null
+        }
+      ],
+      "reactions": [
+        "Counterspell"
+      ],
+      "loot_table": []
+    },
+    {
+      "id": "MON_085",
+      "name": "Ancient Nightmare Dragon",
+      "tier": "Boss",
+      "source_cr": "20",
+      "spawn_level_min": 21,
+      "spawn_level_max": 24,
+      "creature_type": "Dragon",
+      "size": "Gargantuan",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 231,
+      "ttrpg_hp": 355,
+      "speed": 30,
+      "immunities": [
+        "Psychic",
+        "Poison",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Magic Resistance"
+      ],
+      "actions": [
+        {
+          "name": "Shadow Claws (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 40,
+          "app_scaled_dmg": 18,
+          "damage_type": "Slashing/Psychic",
+          "effect": null
+        },
+        {
+          "name": "Drained Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 42,
+          "app_scaled_dmg": 19,
+          "damage_type": "Piercing/Necrotic",
+          "effect": null
+        },
+        {
+          "name": "Nightmare Breath",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 66,
+          "app_scaled_dmg": 30,
+          "damage_type": "Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_086",
+      "name": "Unseeli Red-Hair",
+      "tier": "Boss",
+      "source_cr": "20",
+      "spawn_level_min": 21,
+      "spawn_level_max": 24,
+      "creature_type": "Fey",
+      "size": "Medium",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 260,
+      "ttrpg_hp": 400,
+      "speed": 40,
+      "immunities": [
+        "Poison",
+        "Radiant",
+        "Psychic"
+      ],
+      "resistances": [
+        "Non-cold-iron physical"
+      ],
+      "vulnerabilities": [
+        "Cold Iron"
+      ],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Evasion",
+        "3 Legendary & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Unseeli Bolt / Strike (x2)",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 43,
+          "app_scaled_dmg": 19,
+          "damage_type": "Radiant/Psychic",
+          "effect": null
+        },
+        {
+          "name": "Draining Vortex",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 63,
+          "app_scaled_dmg": 28,
+          "damage_type": "Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_087",
+      "name": "Antidiluvian Ice Titan",
+      "tier": "Boss",
+      "source_cr": "21",
+      "spawn_level_min": 22,
+      "spawn_level_max": 25,
+      "creature_type": "Giant",
+      "size": "Huge",
+      "defense": 19,
+      "ttrpg_ac": 22,
+      "app_hp": 273,
+      "ttrpg_hp": 420,
+      "speed": 30,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [
+        "Fire",
+        "Acid",
+        "Necrotic",
+        "Radiant",
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Frigid Aura (19 cold + daze)",
+        "Legendary Resistance (3/day)",
+        "Magic Resistance"
+      ],
+      "actions": [
+        {
+          "name": "Frostbite Greatsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 31,
+          "app_scaled_dmg": 14,
+          "damage_type": "Slashing/Cold",
+          "effect": null
+        },
+        {
+          "name": "Ice Age",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 44,
+          "app_scaled_dmg": 20,
+          "damage_type": "Cold",
+          "effect": "Buried/Incapacitated"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_088",
+      "name": "Possessed Warrior",
+      "tier": "Mythic Boss",
+      "source_cr": "21",
+      "spawn_level_min": 22,
+      "spawn_level_max": 25,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 130,
+      "ttrpg_hp": 200,
+      "speed": 30,
+      "immunities": [
+        "Cold",
+        "Necrotic",
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Mythic Awakening (+200 HP + fly)",
+        "Villain/Mythic/Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Greatsword of the Wastes (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 70,
+          "app_scaled_dmg": 32,
+          "damage_type": "Slashing/Necrotic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_089",
+      "name": "Apocalypse Zombie",
+      "tier": "Boss",
+      "source_cr": "22",
+      "spawn_level_min": 23,
+      "spawn_level_max": 26,
+      "creature_type": "Undead",
+      "size": "Medium",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 299,
+      "ttrpg_hp": 460,
+      "speed": 20,
+      "immunities": [
+        "Fire",
+        "Necrotic",
+        "Poison",
+        "Non-fire/cold physical"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Apocalypse Aura (22 fire)",
+        "Relentless Fire",
+        "3 Legendary & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Apocalypse Slam",
+          "type": "melee",
+          "ttrpg_avg_dmg": 41,
+          "app_scaled_dmg": 18,
+          "damage_type": "Bludgeoning/Fire",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_090",
+      "name": "Maelstrom Hellkite",
+      "tier": "Boss",
+      "source_cr": "23",
+      "spawn_level_min": 24,
+      "spawn_level_max": 27,
+      "creature_type": "Dragon",
+      "size": "Huge",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 344,
+      "ttrpg_hp": 530,
+      "speed": 60,
+      "immunities": [
+        "Fire",
+        "Cold",
+        "Psychic",
+        "Acid"
+      ],
+      "resistances": [
+        "All physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Psychic Maelstrom (26 psy + pull)",
+        "3 Legendary Actions"
+      ],
+      "actions": [
+        {
+          "name": "Claw (x3) / Bite / Tail",
+          "type": "melee",
+          "ttrpg_avg_dmg": 28,
+          "app_scaled_dmg": 13,
+          "damage_type": "Slashing/Psychic/Acid",
+          "effect": null
+        },
+        {
+          "name": "Hells Maelstrom Breath",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 66,
+          "app_scaled_dmg": 30,
+          "damage_type": "Psychic/Acid",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_091",
+      "name": "Thundergun Colossus (CR 23)",
+      "tier": "Mythic Boss",
+      "source_cr": "23",
+      "spawn_level_min": 24,
+      "spawn_level_max": 27,
+      "creature_type": "Construct",
+      "size": "Huge",
+      "defense": 18,
+      "ttrpg_ac": 21,
+      "app_hp": 333,
+      "ttrpg_hp": 512,
+      "speed": 40,
+      "immunities": [
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Broken Revival (256 HP)",
+        "3 Legendary & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Thundergun",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 49,
+          "app_scaled_dmg": 22,
+          "damage_type": "Thunder",
+          "effect": null
+        },
+        {
+          "name": "Stomp",
+          "type": "melee",
+          "ttrpg_avg_dmg": 44,
+          "app_scaled_dmg": 20,
+          "damage_type": "Bludgeoning",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_092",
+      "name": "Maxus and Muxus / Unified Abomination",
+      "tier": "Mythic Boss",
+      "source_cr": "24",
+      "spawn_level_min": 25,
+      "spawn_level_max": 28,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 390,
+      "ttrpg_hp": 600,
+      "speed": 45,
+      "immunities": [
+        "Necrotic",
+        "Poison",
+        "Psychic",
+        "Radiant"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "traits": [
+        "Shared HP Pool (600)",
+        "Mythic Phase: Unified Abomination (+300 HP)"
+      ],
+      "actions": [
+        {
+          "name": "Glaive / Greatsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 33,
+          "app_scaled_dmg": 15,
+          "damage_type": "Slashing/Necrotic/Radiant",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": [
+        "The Fractured Nexus"
+      ]
+    },
+    {
+      "id": "MON_093",
+      "name": "High Templar",
+      "tier": "Boss",
+      "source_cr": "25",
+      "spawn_level_min": 26,
+      "spawn_level_max": 29,
+      "creature_type": "Humanoid",
+      "size": "Medium",
+      "defense": 19,
+      "ttrpg_ac": 22,
+      "app_hp": 346,
+      "ttrpg_hp": 533,
+      "speed": 30,
+      "immunities": [],
+      "resistances": [
+        "Magical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Mage Slayer",
+        "Magic Resistance",
+        "Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Masterwork Longsword (x3)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 44,
+          "app_scaled_dmg": 20,
+          "damage_type": "Slashing/Force",
+          "effect": null
+        },
+        {
+          "name": "Anti-Spell Cone",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 66,
+          "app_scaled_dmg": 30,
+          "damage_type": "Psychic",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_094",
+      "name": "Master Chemist",
+      "tier": "Boss",
+      "source_cr": "26",
+      "spawn_level_min": 27,
+      "spawn_level_max": 30,
+      "creature_type": "Giant",
+      "size": "Large",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 422,
+      "ttrpg_hp": 650,
+      "speed": 40,
+      "immunities": [
+        "Fire",
+        "Acid",
+        "Cold",
+        "Poison",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Alchemical Fog (22 acid)",
+        "Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Jug of Obnoxious Liquid (x2)",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 55,
+          "app_scaled_dmg": 25,
+          "damage_type": "Necrotic",
+          "effect": "Blinded"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_095",
+      "name": "God-topus",
+      "tier": "Boss",
+      "source_cr": "27",
+      "spawn_level_min": 28,
+      "spawn_level_max": 30,
+      "creature_type": "Monstrosity",
+      "size": "Huge",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 455,
+      "ttrpg_hp": 700,
+      "speed": 50,
+      "immunities": [
+        "Bludgeoning",
+        "Cold",
+        "Radiant",
+        "Poison"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Frightening Aspect",
+        "3 Legendary Actions"
+      ],
+      "actions": [
+        {
+          "name": "Tentacle (x5)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 19,
+          "app_scaled_dmg": 9,
+          "damage_type": "Bludgeoning",
+          "effect": "Grapple"
+        },
+        {
+          "name": "Bite",
+          "type": "melee",
+          "ttrpg_avg_dmg": 49,
+          "app_scaled_dmg": 22,
+          "damage_type": "Piercing",
+          "effect": "Swallow (44 acid/turn)"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_096",
+      "name": "Spellbane Colossus",
+      "tier": "Boss",
+      "source_cr": "27",
+      "spawn_level_min": 28,
+      "spawn_level_max": 30,
+      "creature_type": "Construct",
+      "size": "Huge",
+      "defense": 19,
+      "ttrpg_ac": 22,
+      "app_hp": 436,
+      "ttrpg_hp": 670,
+      "speed": 30,
+      "immunities": [
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [
+        "Magical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Spell Absorbing Armor",
+        "Spell Charging",
+        "Legendary Resistance (3/day)",
+        "3 Legendary & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Slam (x4)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 50,
+          "app_scaled_dmg": 22,
+          "damage_type": "Bludgeoning/Force",
+          "effect": null
+        },
+        {
+          "name": "Spell Discharge",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 19,
+          "app_scaled_dmg": 9,
+          "damage_type": "Force",
+          "effect": "per charge + Stun"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_097",
+      "name": "Ancient Tree Guardian",
+      "tier": "Boss",
+      "source_cr": "28",
+      "spawn_level_min": 29,
+      "spawn_level_max": 30,
+      "creature_type": "Plant",
+      "size": "Huge",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 462,
+      "ttrpg_hp": 710,
+      "speed": 15,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "traits": [
+        "Rooted",
+        "Photosynthesis (Radiant heals)",
+        "Legendary Resistance (3/day)",
+        "3 Legendary & Lair Actions"
+      ],
+      "actions": [
+        {
+          "name": "Grasping Vine",
+          "type": "melee",
+          "ttrpg_avg_dmg": 28,
+          "app_scaled_dmg": 13,
+          "damage_type": "Bludgeoning/Poison",
+          "effect": null
+        },
+        {
+          "name": "Entangling Thorns",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 120,
+          "app_scaled_dmg": 54,
+          "damage_type": "Piercing/Poison",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_098",
+      "name": "Death God",
+      "tier": "Mythic Boss",
+      "source_cr": "29",
+      "spawn_level_min": 30,
+      "spawn_level_max": 30,
+      "creature_type": "Fiend/Celestial",
+      "size": "Large",
+      "defense": 17,
+      "ttrpg_ac": 20,
+      "app_hp": 520,
+      "ttrpg_hp": 800,
+      "speed": 40,
+      "immunities": [
+        "Necrotic",
+        "Radiant",
+        "Poison",
+        "Fire"
+      ],
+      "resistances": [
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (3/day)",
+        "Embodiment of Death",
+        "Mythic Phase: Soul Harvest (+800 HP)"
+      ],
+      "actions": [
+        {
+          "name": "Death's Scythe (x2)",
+          "type": "melee",
+          "ttrpg_avg_dmg": 33,
+          "app_scaled_dmg": 15,
+          "damage_type": "Slashing/Necrotic",
+          "effect": "Str drain"
+        },
+        {
+          "name": "Annihilation",
+          "type": "ranged",
+          "ttrpg_avg_dmg": 110,
+          "app_scaled_dmg": 50,
+          "damage_type": "Necrotic/Radiant",
+          "effect": null
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    },
+    {
+      "id": "MON_099",
+      "name": "Avatar of Madness",
+      "tier": "Mythic Boss",
+      "source_cr": "30",
+      "spawn_level_min": 30,
+      "spawn_level_max": 30,
+      "creature_type": "Aberration",
+      "size": "Huge",
+      "defense": 16,
+      "ttrpg_ac": 19,
+      "app_hp": 276,
+      "ttrpg_hp": 425,
+      "speed": 20,
+      "immunities": [
+        "Psychic",
+        "Poison",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Radiant",
+        "Fire",
+        "Cold",
+        "Acid",
+        "Lightning",
+        "Nonmagical physical"
+      ],
+      "vulnerabilities": [],
+      "traits": [
+        "Legendary Resistance (5/day)",
+        "Aura of Madness (45 psy)",
+        "Mythic Phase (+425 HP)"
+      ],
+      "actions": [
+        {
+          "name": "Song of Madness",
+          "type": "aoe",
+          "ttrpg_avg_dmg": 60,
+          "app_scaled_dmg": 27,
+          "damage_type": "Psychic",
+          "effect": "Poisoned"
+        }
+      ],
+      "reactions": [],
+      "loot_table": []
+    }
+  ]
+}

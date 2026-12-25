@@ -1,0 +1,375 @@
+# Arhitexture
+- Gui Role Playing Game
+	- There should be buttons that the player can use to either get information or interact wit the game
+- 5 member party
+	- each charater is created by the player and forms the party
+	- the player chooses all the characters strting attributes including
+		- Name
+		- Gender
+		- Class
+		- Crafting profession
+		- Statistics
+			- Intelligence
+			- Wisdom
+			- Charisma
+			- Strength
+			- Dexterity
+			- Heart
+			- Speed
+		- a backstory if wanted
+		- physical description if wanted
+- multiple character classes
+	- Soldier
+		- Melee weapon 
+		- Shield available
+		- All Armor available
+		- Class focus
+			- Tatics
+			- Combat
+	- Archer
+		- Ranged weapon
+		- no Shield
+		- Light armor available
+		- Class focus
+			- Maneauverabily 
+			- Scounting
+	- Berserker
+		- Two handed heavy melee weapons
+		- no Shield
+		- light and medium armor
+		- Class focus
+			- High damage lower acuuracy attacks
+			- damged reduction rather than defense
+	- Priest
+		- Healig Magic User
+		- Light based magic atacks not weapons 
+		- Magical aura available instead of shield
+			- multiple aura choices
+				- aura buffs party not just self and provides defensive benifits
+		- medium armor availible
+		- class focus
+			- healing party and character hitpoints
+			- buffs that increase defensive characteristics
+	- Mage
+		- Arcane Magic User
+		- All non-healing magic availibilty
+		- no shield
+		- no weapon except wand and staff
+			- wand or staff buffs magical damamge abilities
+		- Must have a magical specilaity that increses the value of certain Spells while preventing the usage of other spells
+			- multiple specialty choices
+		- No armor availible
+			- Uses mage robes
+				- robe increase magical abilities
+		- class focus
+			- magical damage against enemies
+			- magical quest aids
+	- Assasin
+		- melee and ranged weapon as long as light
+		- light armor only
+		- no shield
+		- shadow magic available
+			- only assasins get shadow magic
+			- hides user
+			- can add poison damage to weapon attacks
+		- class focus
+			- single target damage and on death effects
+			- stealth and the prevention of the enemy detecting them
+	- Thief
+		- light melee and ranged weapons
+		- light armor only
+		- light shield only
+		- magical item use
+		- class focus
+			- stealing items
+			- opening locks
+			- disarming enemies
+	- Shaman
+		- Spirit guides do damage instead of weapons
+			- multiple types of spirit guides
+		- light armor
+		- no shield
+		- Spirit Guardian Aura instead of shield
+			- debuff and weaken enemies attack abilities
+			- muliple spirit guardian choices
+		- class focus
+			- Spirit Guides
+			- Spirit guardians
+	- Alchemist
+		- Golem does damage instead of weapons
+			- Golem base material changes Golem type
+			- multiple Golem types
+		- No armor
+			- Golem guards alchemist
+		- No shield
+			- Golem aura instead of shield
+				- Mulitple golem aura
+		- class focus
+			- Crafting
+			- Golem usage
+			- incrases effect of potions and poisons
+- character development is based on character levels and class levels
+- diverse equipment and loot that is benefical to differnt character builds
+- diverse quest options
+	- random quests
+	- main questline is also random and  differnt arc depending on party member classes
+		- main questline should abe a quest tree
+			- each quest is linked in some way to the previous quest
+- rarity system that escalates value as well as difficulty
+		- as rarity increases the probabilty of occurance of it decreases
+	- common
+	- uncommon
+	- rare
+	- epic
+	- legendary
+	- mythic
+		
+- Non player character interctions that are diverse
+	- diverse random greeting
+	- diverse random questions
+	- diverse random reponse tree
+		- response stays logical
+- full crafting system
+	- multiple crafting professions
+	- one crafting profession for each type of item
+		- Armor
+		- Weapons
+		- Potions/Poisons
+		- Jewlery
+		- Leather equipment
+		- cloth equipment
+		- each has a crating material for each rarity
+			- legendary and mthic rarity materials must be loot for legendary and mythic monster or legendary of mythic quests
+			- best in game gear are crafted
+	- recipes reduce failure in crafting specific items
+		- show what items are needed to craft the item
+	- crafting without recipe has no material list
+		- player can attempt crafting any combination of materaials without recipe
+			- the combination may have no item attached
+	- succesful crafting give crafting exp for the class attahced to the item crafted
+		- crafting without a recipe give more exp because of higher failure rate
+- progressively increasing exp cost to increase level
+	- character level
+	- class level
+	- profession level
+- players add points into a skill tree that can change their character abilities associated with that skill
+- players can change their already chosen skill points with currency
+	- respec costs more each time you do it
+- skill points pool and can be added after leveling
+	- 3 branches per class
+		- each branch must be unique and provide unique skills
+	- maximum 5 points per skill that increses its value
+	- points in a skill have dependencies and are gated by prior selection after a certain level and character statics
+- single player offline game
+	- no multiplayer mode
+	- Player Versus Environment
+- system neutral platform
+	- APk for android
+	- linux
+	- windows
+	- ios
+- full worldmap
+	- character clickable
+	- linear movement and travel
+	- environemt changes based on map location
+		- towns
+		- cities
+		- villages
+		- forests
+		- hills
+		- rivers
+		- plains
+		- monster dwellings
+		- monster encampments
+		- oceans
+		- islands
+		- swamps
+- location on map dictates possible enemy and crafting material
+	- each enemy has a possible loot list
+		- differnet loot for different rarity encounter
+- combat is modified by character positioning 
+	- front row
+	- middle row
+	- back row
+- combat is interactive
+	- players choose what they do on each characters turn
+		- turn order is based on charaacter speed
+		- characters can take one main action and one minor action each turn
+			- main action
+				- weapon attack
+				- cast spell (any)
+				- direct (pet)
+					- golem 
+					- guardian
+			- minor action
+				- use potion
+				- apply poison
+				- change character row
+				- change character tactic
+					- tactic choice depends on character row
+				- Guard
+					- take damage for annother character if attacked
+				- wait
+					- delay character turn until later in the round
+						- character will only have a main action during that round
+						- characer will remain in that turn order on subsequent rounds
+- away from game idle adventuring gives randomly and random rarity
+	- crafting recipes
+	- encounters 
+		- loot
+		- exeperience
+		- quest items
+	- crafting materials
+- quests are started via a bounty board tab
+	- players can only have max 5 active quests
+	- quest completion gives quest points, currency, experince points, and unique  gear that is only available through quests
+		- quest points are use to increase he availabily of difffernet rarty quest
+		- rairty increases both quest rewards and difficulty of quest
+		- quest difficulty is based on total party character and class level as are rewards
+	- quest types:
+		- Fetch Quests. Require you to travel to a specific location, retrieve a particular item or resource, and return it to the quest giver.
+		- Kill or Clear Quests. Task you with eliminating a specific number of enemies, defeating a named boss, or clearing all hostiles out of a designated dungeon or camp.
+		- Protection Quests. Involve guiding an NPC safely from one point to another or defending a stationary target against waves of attackers.
+		- Delivery Quests. Require transporting a specific package, message, or item from one NPC or location to another, often under a time limit or hazard condition.
+		- Collection and Gathering Quests. Focus on harvesting a specific quota of crafting materials, rare drops, or hidden collectibles scattered across the game world.
+		- Investigation and Mystery Quests. Require gathering clues, interviewing NPCs, and piecing together evidence to solve a crime, uncover a plot, or track a target.
+		- Exploration and Scouting Quests. Task you with uncovering unexplored regions of the map, activating waypoints, or reaching high vantage points.
+		- Dialogue and Persuasion Quests. Resolve conflicts entirely through conversation trees, skill checks, bribery, or faction diplomacy rather than combat.
+		- Puzzle and Environmental Quests. Require manipulating switches, deciphering riddles, or navigating traversal obstacles to unlock new paths or ancient ruins.
+- Spell list is encyclopedic and eeach entry has a brief description and and accurate example of when it could be useful in this game that follows game logic
+	- each Magic type has a dedicated spell list that is unique
+	- Spells are broken down into levels
+		- spells of higher leels have dependencies
+			- lower level spells
+			- main spell casting statistic
+			- skill tree points
+		- spell levels
+			- 0 can be cast without spell count increase
+			- 1 - 10
+				- increase spell count
+					- oly can cast a umber of spells per encounter = class level ie spell count
+			- each level has 5 spells that are unique with unique abilities
+			- ultimate spell
+				- gated by class level
+				- gated by total points ina skill tree
+				- only 1 per skill tree
+				- has a skill tree ability that unlocks it
+					- last skill on the tree
+				- can only be cast one time per encounter
+					- largest ability of all spells withing the chosen type
+- characters have 15 equipment slots where an item can be equipped
+	- any item that can be bought has a specific cost in currency
+		- types of currency
+			- silver
+			- gold worth 10 silver
+			- platinum worth 11 gold
+			- gem worth 50 platinum
+			- currency can be exchanged for higher and lower denominations at a bank
+				- costs 5% of item to be exchanged to or for wwhich ever is of higher value
+					- not applied per piece applied on the total of the cexchange checkout
+					- must be paid for the exchange to take place
+	- each item can only be equipped in its corresponding slot
+	- each equipable item has a prefix and a suffix which are generated randomly at item loot or craft
+		- each prefix is a key that grants a specific buff to an ability or statistic
+		- each suffix is a key that grants a specific buff to an ability or statistic
+		- the preifx and suffix grant differnt buffs based on item rarity and the benefit increases based on scarcity
+	- 2 weapons slots
+		- two handed weapons take up both slots
+		- shields can only be equipped in one hand
+		- bows are two handed
+		- wands are equiped in one hand
+		- staffs are equiped in both nads
+	- 1 armor or robe slot
+		- armor provide defense increase
+		- robes provide magic ability buffs
+	- 1 amulet slot
+		- amulets provide stat increases
+	- 1 cloak or neclace slot
+		- cloak provide defense increase
+		- necklace provide stat increase
+	- 1 gloves or ring  slot
+		- gloves provide increase to attack accuracy
+		- rings provode stat increas
+	- 1 boots or shoes slot
+		- boots provide speed buffs
+		- shes provide stealth buffs
+	- 1 helm or hat slot 
+		- helms provide Wisdom increase
+		- hats provide intelligence increase
+	- 1 bracelet  slot
+		- provide stat increase
+	- 5 rune slots
+		- slots unlock on character lvel progression
+		- runes provide buffs based on rune type
+		- runes may grant abilities not normally available to a character
+			- Death
+				- on kill effects
+			- life
+				- on heal effects
+			- Beauty
+				- Charisma interction effects
+			- Strength
+				- melee weapon attack buffs
+			- Arrow
+				- ranged weapon attack buffs
+			- Eye
+				- magical attack buff
+			- book
+				- intelligence buff
+			- fist 
+				- strength buff
+			- foot
+				- dexterity buff
+			- heart
+				- heart buff
+			- tree
+				- wisdom buff
+			- magical square (only rare or higher rarity)
+				- puzzle quest difficulty decrease
+					- must be equipped at time of quest selection
+			-  Holy symbol
+				- healing magic buff
+			- shadow hand
+				- shadow magic buff
+			- phoenix
+				- spirit guardian buff
+			- golem
+				- random golem buff
+- money lenders available at the bank may give loans to a chaaracter
+	- all lonas are given with interest
+		- interest is based on the party faction level with banks
+	- highest interst is 33%
+	- lowest interst is 10%
+	- interest and payment is automatically deducted on loot
+		- if payments aren't completed within specified timeframe
+			- character loses faction level with banks
+			- bank sends the party a high level fight
+		- if character makes all payments within timeframe
+			- get faction exp for bank
+- quests may grant a /+ or /- to a faction
+	- these quests must either reflect or oppose the views of the faction logically
+	- this effect is denoted by a /+  or /-
+	- /+ is a gain of faction exp with the faction
+	- /- is a decrease of faction exp with the faction
+- factions are based on location
+	- each city has diffeent factions 
+	- some factions are opposed		
+		- when you increase the faction exp with one its opposed faction exp lowers
+	- the crown is a faction that is game wide
+		- main questline is the only quests that effect crown faction
+	- every city 
+		- bank faction
+		- merchant faction
+		- guard faction
+		- thieves guild faction
+	- there are also location dependent factions that are peif to certain locations
+		- a powerful family
+		- a corrupt city govermet
+		- a local temple
+		- a local cult
+		- etc
+- faction exp goes toward a faction level
+	- faction level maxes at 5
+		- this takes some dedicated time
+	- some quests are only visible once you have attained a sufficient faction leve with a faction within the location
+		- these quests must reflect the ideals of the faction logically
