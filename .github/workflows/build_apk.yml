@@ -1,0 +1,55 @@
+---
+name: Build Pocket Party APK
+
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main, fix/p4a-android17]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install --upgrade "flet[all]"
+
+      - name: Verify assets, imports, and smoke tests
+        run: |
+          test -f main.py
+          test -f save_load.py
+          test -f quests.py
+          test -f rpg_app_monsters.json
+          test -f rpg_main_quest_lines.json
+          python -m py_compile main.py save_load.py quests.py smoke_test.py
+          python -c 'import save_load; from main import (
+            create_default_state, create_starter_materials, create_starter_stash
+          )'
+          python smoke_test.py
+
+      - name: Build Android APK
+        run: |
+          flet build apk --yes -vv --split-per-abi \
+            --project "PocketParty" \
+            --product "Pocket Party RPG"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-party-apk
+          path: build/apk/*.apk
