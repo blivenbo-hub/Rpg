@@ -4,7 +4,7 @@ name: Build Pocket Party APK
 "on":
   workflow_dispatch:
   push:
-    branches: [main, fix/p4a-android17]
+    branches: [main, feat/flet-1x]
 
 jobs:
   build:
