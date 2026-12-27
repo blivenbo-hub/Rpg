@@ -14,6 +14,82 @@ from shop_system import ShopEconomyState, export_shop_state, import_shop_state
 if TYPE_CHECKING:
     from game_engine import RPGGameEngine
 
+_SAVE_READ_ERRORS = (OSError, json.JSONDecodeError, TypeError, ValueError, KeyError)
+
+CAULDRON_CURRENCIES = ("silver", "gold", "platinum", "gem")
+
+
+
+MODULE_NAMES = ("maze", "gauntlet", "train")
+
+
+def _normalize_module_ledger(raw: object) -> dict[str, int]:
+    if not isinstance(raw, dict):
+        return {name: 0 for name in MODULE_NAMES}
+    out: dict[str, int] = {}
+    for name in MODULE_NAMES:
+        val = raw.get(name, 0)
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+            val = 0
+        out[name] = val
+    for k, v in raw.items():
+        if k not in out and isinstance(k, str) and not isinstance(v, bool) and isinstance(v, int) and v >= 0:
+            out[k] = v
+    return out
+
+
+def _normalize_daily_locks(raw: object) -> dict[str, str]:
+    if not isinstance(raw, dict):
+        return {}
+    return {str(k): str(v) for k, v in raw.items() if isinstance(k, str) and v is not None}
+
+
+def load_module_exp_ledger(path: str | Path) -> dict[str, int]:
+    target = Path(path)
+    if not target.exists():
+        return {name: 0 for name in MODULE_NAMES}
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except _SAVE_READ_ERRORS:
+        return {name: 0 for name in MODULE_NAMES}
+    return _normalize_module_ledger(raw.get("module_exp_ledger") if isinstance(raw, dict) else None)
+
+
+def load_daily_locks(path: str | Path) -> dict[str, str]:
+    target = Path(path)
+    if not target.exists():
+        return {}
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except _SAVE_READ_ERRORS:
+        return {}
+    return _normalize_daily_locks(raw.get("daily_locks") if isinstance(raw, dict) else None)
+
+def _normalize_cauldron(raw: Any) -> dict[str, int]:
+    if not isinstance(raw, dict):
+        return {c: 0 for c in CAULDRON_CURRENCIES}
+    normalized: dict[str, int] = {}
+    for curr in CAULDRON_CURRENCIES:
+        val = raw.get(curr, 0)
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+            val = 0
+        normalized[curr] = val
+    return normalized
+
+
+def load_dragon_cauldron(path: str | Path) -> dict[str, int]:
+    """Load Dragon Cauldron balances from the main save JSON, defaulting to zeros."""
+    target = Path(path)
+    if not target.exists():
+        return {c: 0 for c in CAULDRON_CURRENCIES}
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except _SAVE_READ_ERRORS:
+        return {c: 0 for c in CAULDRON_CURRENCIES}
+    if not isinstance(raw, dict):
+        return {c: 0 for c in CAULDRON_CURRENCIES}
+    return _normalize_cauldron(raw.get("dragon_cauldron"))
+
 
 def resolve_save_path(
     filename: str = "rpg_save.json",
@@ -24,18 +100,15 @@ def resolve_save_path(
     if env_override:
         return Path(env_override).expanduser()
 
-    # Flet app storage (used on Android/packaged builds)
     flet_storage = os.environ.get("FLET_APP_STORAGE_DATA")
     if flet_storage:
         return Path(flet_storage).expanduser() / filename
 
-    # Termux / Android fallback (avoid /tmp permission errors)
     prefix = os.environ.get("PREFIX", "")
     if "com.termux" in prefix or Path("/data/data/com.termux/files").exists():
         base = Path(os.environ.get("HOME", "~")).expanduser() / ".local" / "share" / "rpg"
         return base / filename
 
-    # Desktop / Kali / project-local fallback
     root = Path(project_root) if project_root else Path(__file__).resolve().parent
     return root / "saves" / filename
 
@@ -77,6 +150,7 @@ def state_to_dict(state: GameState, roller_recent_ids: list[str] | None = None) 
         "stash": list(state.stash),
         "recent_boss_ids": recent_ids[-12:],
         "combat_log": list(state.combat_log[-100:]),
+        "dragon_cauldron": _normalize_cauldron(getattr(state, "dragon_cauldron", None)),
         "party": [
             {
                 "name": m.name,
@@ -147,11 +221,11 @@ def dict_to_state(payload: dict[str, Any]) -> GameState:
         active_boss=active_boss,
         recent_boss_ids=recent_boss_ids,
         combat_log=list(payload.get("combat_log", [])),
+        dragon_cauldron=_normalize_cauldron(payload.get("dragon_cauldron")),
     )
 
 
 def sync_roller_cooldowns(engine: RPGGameEngine, state: GameState) -> None:
-    """Seed the boss roller cooldown history from saved state and keep both in sync."""
     merged = list(dict.fromkeys([*state.recent_boss_ids, *engine.boss_roller.recent_ids]))[-12:]
     engine.boss_roller.recent_ids = list(merged)
     state.recent_boss_ids = list(merged)
@@ -159,7 +233,6 @@ def sync_roller_cooldowns(engine: RPGGameEngine, state: GameState) -> None:
 
 def _atomic_write_json(target: Path, payload: dict[str, Any]) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
-    # Use target's parent directory (avoids /tmp permission issues in Termux/Android)
     fd, tmp_name = tempfile.mkstemp(prefix=".save_", suffix=".tmp", dir=str(target.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -198,7 +271,6 @@ def save_game_payload(
     payload: dict[str, Any],
     shop_economy: ShopEconomyState | None = None,
 ) -> Path:
-    """Write a JSON save atomically in the target directory (safe on Android/Termux)."""
     target = Path(path)
     data = dict(payload)
     if shop_economy is not None:
@@ -207,7 +279,6 @@ def save_game_payload(
 
 
 def extract_shop_economy(path: str | Path) -> ShopEconomyState:
-    """Load shop_economy from the main save JSON, falling back to defaults."""
     target = Path(path)
     if not target.exists():
         return ShopEconomyState()
@@ -215,8 +286,8 @@ def extract_shop_economy(path: str | Path) -> ShopEconomyState:
         raw = json.loads(target.read_text(encoding="utf-8"))
         if isinstance(raw, dict) and isinstance(raw.get("shop_economy"), dict):
             return import_shop_state(raw["shop_economy"])
-    except Exception:
-        pass
+    except _SAVE_READ_ERRORS:
+        return ShopEconomyState()
     return ShopEconomyState()
 
 
@@ -232,8 +303,6 @@ def load_game(
     if engine is not None:
         sync_roller_cooldowns(engine, state)
     return state
-
-
 
 
 def _enum_name(val: Any) -> str | None:
@@ -256,6 +325,14 @@ def _enum_from_key(enum_cls: Any, key: Any, default: Any) -> Any:
     return default
 
 
+def _affix_name(val: Any) -> str | None:
+    if val is None:
+        return None
+    if isinstance(val, str):
+        return val
+    return getattr(val, "name", str(val))
+
+
 def _serialize_item(item: Any) -> dict[str, Any]:
     return {
         "item_id": getattr(item, "item_id", ""),
@@ -273,8 +350,8 @@ def _serialize_item(item: Any) -> dict[str, Any]:
         "is_shield": bool(getattr(item, "is_shield", False)),
         "armor_tier": getattr(item, "armor_tier", None),
         "rune_type": _enum_name(getattr(item, "rune_type", None)),
-        "prefix": getattr(item, "prefix", None),
-        "suffix": getattr(item, "suffix", None),
+        "prefix": _affix_name(getattr(item, "prefix", None)),
+        "suffix": _affix_name(getattr(item, "suffix", None)),
     }
 
 
@@ -302,13 +379,13 @@ def _deserialize_item(raw: dict[str, Any] | None) -> Any | None:
         armor_tier=raw.get("armor_tier"),
         rune_type=rune_val,
     )
-    if "prefix" in raw:
-        setattr(item, "prefix", raw.get("prefix"))
-    if "suffix" in raw:
-        setattr(item, "suffix", raw.get("suffix"))
+    prefix_val = raw.get("prefix")
+    if prefix_val is not None:
+        item.prefix = prefix_val or None
+    suffix_val = raw.get("suffix")
+    if suffix_val is not None:
+        item.suffix = suffix_val or None
     return item
-
-
 def _serialize_track(track: Any) -> dict[str, Any]:
     if track is None:
         return {"level": 1, "exp": 0}
@@ -326,13 +403,8 @@ def _restore_track(track: Any, raw: dict[str, Any] | None) -> None:
 
 
 def _serialize_character(char: Any) -> dict[str, Any]:
-    from models import Stat
-
     stats_raw = getattr(char, "stats", {}) or {}
-    stats_out = {
-        (_enum_name(k) or str(k)): int(v)
-        for k, v in stats_raw.items()
-    }
+    stats_out = {(_enum_name(k) or str(k)): int(v) for k, v in stats_raw.items()}
     eq_raw = getattr(char, "equipment", {}) or {}
     eq_out = {
         (_enum_name(slot) or str(slot)): _serialize_item(item)
@@ -360,7 +432,7 @@ def _serialize_character(char: Any) -> dict[str, Any]:
 
 
 def _deserialize_character(raw: dict[str, Any]) -> Any:
-    from models import CharClass, Character, CombatRow, EquipSlot, Profession, Stat
+    from models import Character, CharClass, CombatRow, EquipSlot, Profession, Stat
 
     stats_map = {
         _enum_from_key(Stat, k, Stat.STRENGTH): int(v)
@@ -406,6 +478,9 @@ def save_game(
     stash: list[Any] | None = None,
     craft_inventory: dict[str, int] | None = None,
     shop_economy: ShopEconomyState | None = None,
+    dragon_cauldron: dict[str, int] | None = None,
+    module_exp_ledger: dict[str, int] | None = None,
+    daily_locks: dict[str, str] | None = None,
 ) -> Path:
     """Compatibility wrapper for main.py's legacy save_game() call signature."""
     target = Path(path)
@@ -415,7 +490,7 @@ def save_game(
             loaded = json.loads(target.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
                 existing = loaded
-        except Exception:
+        except _SAVE_READ_ERRORS:
             existing = {}
 
     existing["schema_version"] = 2
@@ -446,6 +521,12 @@ def save_game(
         existing["craft_inventory"] = dict(craft_inventory)
     if shop_economy is not None:
         existing["shop_economy"] = export_shop_state(shop_economy)
+    if dragon_cauldron is not None:
+        existing["dragon_cauldron"] = _normalize_cauldron(dragon_cauldron)
+    if module_exp_ledger is not None:
+        existing["module_exp_ledger"] = _normalize_module_ledger(module_exp_ledger)
+    if daily_locks is not None:
+        existing["daily_locks"] = _normalize_daily_locks(daily_locks)
     members = getattr(party, "members", []) or []
     existing["party_summary"] = {
         "location": getattr(party, "location", "Oakhaven"),
@@ -458,14 +539,9 @@ def save_game(
         str(getattr(q, "quest_id", q))
         for q in (getattr(board, "active_quests", []) or [])
     ]
-    party_active_ids = [
-        str(q_id)
-        for q_id in (getattr(party, "active_quest_ids", []) or [])
-    ]
+    party_active_ids = [str(q_id) for q_id in (getattr(party, "active_quest_ids", []) or [])]
     active_ids = [
-        qid
-        for qid in dict.fromkeys(board_active_ids + party_active_ids)
-        if qid not in completed_set
+        qid for qid in dict.fromkeys(board_active_ids + party_active_ids) if qid not in completed_set
     ]
     existing["completed_quest_ids"] = completed_ids
     existing["active_quest_ids"] = active_ids
@@ -483,7 +559,7 @@ def _hydrate_completed_quests(target_board: Any, save_file: Path) -> None:
         return
     try:
         payload = json.loads(Path(save_file).read_text(encoding="utf-8"))
-    except Exception:
+    except _SAVE_READ_ERRORS:
         return
     ids = payload.get("completed_quest_ids")
     if not isinstance(ids, list):
@@ -513,7 +589,6 @@ def _sync_quest_state_after_load(party: Any, board: Any, save_file: Path) -> Non
         if qid not in completed_ids and qid not in party_active_ids:
             party_active_ids.append(qid)
 
-    # Prefer non-empty active IDs from party if board has no hydrated Quest objects yet
     if board_active_ids:
         merged_ids = list(dict.fromkeys(board_active_ids + [q for q in party_active_ids if q not in board_active_ids]))
     else:
@@ -566,10 +641,9 @@ def load_game_full(path: str | Path) -> tuple[Any, Any, float, list[Any], dict[s
             restored = [_deserialize_item(it) for it in stash_raw if isinstance(it, dict)]
             stash = [it for it in restored if it is not None]
         _hydrate_completed_quests(board, Path(path))
-        _hydrate_completed_quests(board, target)
         _sync_quest_state_after_load(party, board, target)
         return party, board, ts, stash, craft_inventory
-    except Exception:
+    except _SAVE_READ_ERRORS:
         _hydrate_completed_quests(board, Path(path))
         _sync_quest_state_after_load(party, board, target)
         return party, board, default_ts, stash, craft_inventory

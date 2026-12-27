@@ -10,6 +10,26 @@ from boss_combat import BossTurnResult, apply_damage_to_boss, resolve_boss_turn
 from boss_encounters import ActiveBossEncounter, BossEncounterRoller
 from compendium_loader import MonsterCompendium, RPGMonster
 
+CAULDRON_CURRENCIES: tuple[str, ...] = ("silver", "gold", "platinum", "gem")
+
+
+def default_dragon_cauldron() -> dict[str, int]:
+    """Return a fresh zeroed Dragon Cauldron mapping."""
+    return {currency: 0 for currency in CAULDRON_CURRENCIES}
+
+
+def normalize_dragon_cauldron(raw: Any) -> dict[str, int]:
+    """Coerce a cauldron mapping into non-negative ints for all 4 currencies."""
+    if not isinstance(raw, dict):
+        return default_dragon_cauldron()
+    normalized: dict[str, int] = {}
+    for currency in CAULDRON_CURRENCIES:
+        val = raw.get(currency, 0)
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+            val = 0
+        normalized[currency] = val
+    return normalized
+
 
 @dataclass
 class PartyMember:
@@ -49,6 +69,11 @@ class GameState:
     active_boss: ActiveBossEncounter | None = None
     recent_boss_ids: list[str] = field(default_factory=list)
     combat_log: list[str] = field(default_factory=list)
+    dragon_cauldron: dict[str, int] = field(default_factory=default_dragon_cauldron)
+    wallet: Any = None
+
+    def __post_init__(self) -> None:
+        self.dragon_cauldron = normalize_dragon_cauldron(self.dragon_cauldron)
 
 
 def select_quest_line_for_party(
@@ -61,13 +86,9 @@ def select_quest_line_for_party(
 
     if has_alchemist and not has_shaman:
         target = "MQ_FROST_HARLEQUIN"
-    elif has_shaman and not has_alchemist:
-        target = "MQ_GRIM_JESTER_NERULL"
-    elif has_alchemist and has_shaman:
-        # Both present -> default to Jester questline
+    elif has_shaman and not has_alchemist or has_alchemist and has_shaman:
         target = "MQ_GRIM_JESTER_NERULL"
     else:
-        # Neither present -> default to Nerull questline
         target = (
             "MQ_NERULL_FINALE"
             if "MQ_NERULL_FINALE" in quest_manager.lines_by_id
@@ -181,7 +202,6 @@ class QuestLineManager:
             qid = quest["id"]
             if qid not in state.quest_state.completed_ids:
                 state.quest_state.completed_ids.append(qid)
-            # Lock the party into this questline upon completing their first quest
             if state.quest_state.locked_line_id is None:
                 state.quest_state.locked_line_id = state.quest_state.active_line_id
 
@@ -233,8 +253,46 @@ class RPGGameEngine:
             return 1
         return max(m.level for m in state.party)
 
+    def add_cauldron_wager(self, state: GameState, currency: str, amount: int) -> None:
+        """Feed non-gem slot bets into the Dragon Cauldron."""
+        curr = currency.strip().lower()
+        if curr == "gem" or curr not in CAULDRON_CURRENCIES or amount <= 0:
+            return
+        state.dragon_cauldron = normalize_dragon_cauldron(state.dragon_cauldron)
+        state.dragon_cauldron[curr] += int(amount)
+
+    def add_cauldron_wildcard_gem(self, state: GameState, wild_gems: int = 1) -> None:
+        """Feed wildcard gem bonuses into the Dragon Cauldron."""
+        if wild_gems <= 0:
+            return
+        state.dragon_cauldron = normalize_dragon_cauldron(state.dragon_cauldron)
+        state.dragon_cauldron["gem"] += int(wild_gems)
+
+    def claim_dragon_cauldron(
+        self,
+        state: GameState,
+        multiplier: int,
+        bonus_gems: int = 0,
+    ) -> dict[str, int]:
+        """Claim and zero out the Dragon Cauldron into state.wallet (and sync state.gold)."""
+        state.dragon_cauldron = normalize_dragon_cauldron(state.dragon_cauldron)
+        claimed: dict[str, int] = {}
+        for curr in CAULDRON_CURRENCIES:
+            total = state.dragon_cauldron[curr] * max(0, int(multiplier))
+            if curr == "gem":
+                total += max(0, int(bonus_gems))
+            if total > 0:
+                claimed[curr] = total
+                if state.wallet is not None and hasattr(state.wallet, curr):
+                    setattr(state.wallet, curr, int(getattr(state.wallet, curr, 0)) + total)
+                if curr == "gold":
+                    state.gold += total
+            state.dragon_cauldron[curr] = 0
+        if claimed:
+            state.combat_log.append(f"Dragon Cauldron claimed ({multiplier}x): {claimed}.")
+        return claimed
+
     def start_current_quest_encounter(self, state: GameState) -> dict[str, Any]:
-        # Respect questline lock; otherwise gate by current party composition
         if state.quest_state.locked_line_id is not None:
             state.quest_state.active_line_id = state.quest_state.locked_line_id
         elif not state.quest_state.line_completed and not state.quest_state.completed_ids:
@@ -340,6 +398,8 @@ class RPGGameEngine:
         elif res.defeated:
             net_gold = self.apply_loan_garnishment(state, res.gold_reward)
             state.gold += net_gold
+            if state.wallet is not None and hasattr(state.wallet, "gold"):
+                state.wallet.gold = int(getattr(state.wallet, "gold", 0)) + net_gold
             self.grant_party_xp(state, res.xp_reward)
             state.stash.extend(res.loot_drops)
             state.active_boss = None

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
 import random
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 from models import (
     Character,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 def _gates_open_dialog(page, dlg):
     if hasattr(page, 'show_dialog'):
         page.show_dialog(dlg)
@@ -77,17 +78,17 @@ def build_shop_tab_with_gates(
         refresh_ui()
 
     def on_convert_sapphire(_: ft.ControlEvent) -> None:
-        ok, msg = shop_mgr.spend_sapphires_for_faction_exp(economy, current_city, 1)
+        _ok, msg = shop_mgr.spend_sapphires_for_faction_exp(economy, current_city, 1)
         status_text.value = msg
         refresh_ui()
 
     def on_level_up(_: ft.ControlEvent) -> None:
-        ok, msg = shop_mgr.upgrade_faction_with_sapphires(economy, selected_faction_dd.value or merchant_key)
+        _ok, msg = shop_mgr.upgrade_faction_with_sapphires(economy, selected_faction_dd.value or merchant_key)
         status_text.value = msg
         refresh_ui()
 
     def on_lock_max(_: ft.ControlEvent) -> None:
-        ok, msg = shop_mgr.lock_faction_at_max_with_sapphires(economy, selected_faction_dd.value or merchant_key)
+        _ok, msg = shop_mgr.lock_faction_at_max_with_sapphires(economy, selected_faction_dd.value or merchant_key)
         status_text.value = msg
         refresh_ui()
 

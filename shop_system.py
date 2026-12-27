@@ -51,13 +51,18 @@ def sapphire_levelup_cost(target_level: int) -> int:
 
 
 def current_midnight_key(now: datetime.datetime | None = None) -> str:
-    dt = now or datetime.datetime.now()
-    return dt.strftime("%Y-%m-%d")
+    dt = now or datetime.datetime.now(datetime.timezone.utc)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%d")
 
 
 def next_midnight_iso(now: datetime.datetime | None = None) -> str:
-    dt = now or datetime.datetime.now()
-    tomorrow = (dt + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    dt = now or datetime.datetime.now(datetime.timezone.utc)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    utc_dt = dt.astimezone(datetime.timezone.utc)
+    tomorrow = (utc_dt + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     return tomorrow.isoformat()
 
 
@@ -148,7 +153,7 @@ class EquipmentShopManager:
 
         for i in range(5):
             name, slot, rarity, base_price = rng.choice(equip_pool)
-            price = max(10, int(round(base_price * rng.uniform(0.85, 1.25))))
+            price = max(10, round(base_price * rng.uniform(0.85, 1.25)))
             listings.append(
                 ShopListing(
                     item_id=f"{city_id}_EQ_{day_key}_{i}",
@@ -158,7 +163,7 @@ class EquipmentShopManager:
                     rarity=rarity,
                     price_gold=price,
                     stock=rng.randint(1, 2),
-                    faction_exp_value=max(5, int(round(price * self.exp_per_gold))),
+                    faction_exp_value=max(5, round(price * self.exp_per_gold)),
                 )
             )
 
@@ -167,7 +172,7 @@ class EquipmentShopManager:
             if rarity not in allowed_rarities:
                 name, rarity, base_price = MATERIAL_TEMPLATES[0]
             qty = rng.randint(2, 6)
-            unit_price = max(5, int(round(base_price * rng.uniform(0.9, 1.15))))
+            unit_price = max(5, round(base_price * rng.uniform(0.9, 1.15)))
             listings.append(
                 ShopListing(
                     item_id=f"{city_id}_MAT_{day_key}_{i}",
@@ -177,7 +182,7 @@ class EquipmentShopManager:
                     rarity=rarity,
                     price_gold=unit_price,
                     stock=qty,
-                    faction_exp_value=max(2, int(round(unit_price * self.exp_per_gold))),
+                    faction_exp_value=max(2, round(unit_price * self.exp_per_gold)),
                 )
             )
 

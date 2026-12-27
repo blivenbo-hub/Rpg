@@ -5,11 +5,16 @@ import time
 from pathlib import Path
 
 import flet as ft
+from ui_phase5_bar import build_phase5_header_bar
 
+from architecture_bridge import can_claim_daily_lock, utc_day_state
 from combat_math import (
     calculate_melee_damage,
     calculate_ranged_damage,
     calculate_spell_damage,
+)
+from combat_phase3_adapter import (
+    trigger_offline_catchup_on_load,
 )
 from crafting import Recipe, attempt_craft
 from dialogue import DialogueSession, generate_npc_dialogue
@@ -19,6 +24,8 @@ from economy import (
     process_loot_with_loans,
     take_bank_loan,
 )
+from farm import credit_wallet_from_farm, sell_fish_for_rpg_currency
+from game_engine import GameState, RPGGameEngine
 from models import (
     CLASS_SPECS,
     Character,
@@ -36,21 +43,43 @@ from models import (
     Stat,
     Wallet,
 )
+from modules.game import GauntletSession
+from modules.maze import MazeExplorationSession
+from modules.train import consume_training_daily_lock
 from offline_adventure import run_offline_catchup
+from phase5_scaling_affixes import (
+    format_frontline_kill_pill,
+    LoadoutPreset,
+    LoadoutPresetBank,
+    preview_fish_sale,
+    preview_gauntlet_cashout,
+)
 from quests import (
     BountyBoard,
     QuestType,
     generate_bounty_quest,
     generate_main_quest_tree,
 )
-from save_load import load_game_full, save_game
+from save_load import (
+    load_daily_locks,
+    load_game,
+    load_game_full,
+    load_module_exp_ledger,
+    save_game,
+)
 from shop_system import (
     EquipmentShopManager,
     ShopEconomyState,
-    export_shop_state,
-    import_shop_state,
 )
 from shop_tab_gates_patch import build_shop_tab_with_gates
+from slots_shop_save_patch import (
+    assert_matching_save_paths,
+    load_shop_economy_unified,
+    on_shop_mutated,
+    persist_engine_state,
+    refresh_slots_tab,
+    resolve_cauldron,
+)
 
 # ---------------------------------------------------------------------------
 # Safe Cross-Platform Save Path (Android APK + Linux/Windows/Termux)
@@ -64,7 +93,7 @@ def get_save_path() -> Path:
 
 
 SAVE_PATH = get_save_path()
-SHOP_SAVE_PATH = SAVE_PATH.with_name("pocket_party_shop.json")
+SHARED_ENGINE_SAVE_PATH = assert_matching_save_paths(SAVE_PATH, SAVE_PATH)
 
 
 # ---------------------------------------------------------------------------
@@ -135,22 +164,7 @@ def create_starter_materials() -> dict[str, int]:
 
 
 def _load_shop_economy(raw_payload: dict | None) -> ShopEconomyState:
-    if raw_payload and isinstance(raw_payload.get("shop_economy"), dict):
-        return import_shop_state(raw_payload["shop_economy"])
-    if SHOP_SAVE_PATH.exists():
-        try:
-            data = json.loads(SHOP_SAVE_PATH.read_text(encoding="utf-8"))
-            return import_shop_state(data)
-        except Exception:
-            pass
-    return ShopEconomyState()
-
-
-def _save_shop_economy(economy: ShopEconomyState) -> None:
-    SHOP_SAVE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = SHOP_SAVE_PATH.with_suffix(".tmp")
-    tmp_path.write_text(json.dumps(export_shop_state(economy), indent=2), encoding="utf-8")
-    os.replace(tmp_path, SHOP_SAVE_PATH)
+    return load_shop_economy_unified(SHARED_ENGINE_SAVE_PATH, raw_payload)
 
 
 # ---------------------------------------------------------------------------
@@ -380,12 +394,12 @@ WORLD_LOCATIONS: dict[str, dict] = {
 # Flet 1.x App Shell
 # ---------------------------------------------------------------------------
 
-
 FULL_PARTY_SIZE = 5
 
 
 def _has_full_party(party: Party) -> bool:
     return len(getattr(party, "members", [])) >= FULL_PARTY_SIZE
+
 
 def main(page: ft.Page) -> None:
     page.title = "Pocket Party RPG"
@@ -394,9 +408,9 @@ def main(page: ft.Page) -> None:
     page.scroll = ft.ScrollMode.AUTO
 
     raw_payload: dict | None = None
-    if SAVE_PATH.exists():
-        party, board, last_seen_ts, stash, craft_inventory = load_game_full(SAVE_PATH)
-        with SAVE_PATH.open("r", encoding="utf-8") as fh:
+    if SHARED_ENGINE_SAVE_PATH.exists():
+        party, board, last_seen_ts, stash, craft_inventory = load_game_full(SHARED_ENGINE_SAVE_PATH)
+        with SHARED_ENGINE_SAVE_PATH.open("r", encoding="utf-8") as fh:
             raw_payload = json.load(fh)
         if "stash" not in raw_payload:
             stash = create_starter_stash()
@@ -407,13 +421,50 @@ def main(page: ft.Page) -> None:
         stash = create_starter_stash()
         craft_inventory = create_starter_materials()
         save_game(
-            SAVE_PATH,
+            SHARED_ENGINE_SAVE_PATH,
             party,
             board,
             last_seen_ts=last_seen_ts,
             stash=stash,
             craft_inventory=craft_inventory,
         )
+
+    engine: RPGGameEngine | None = None
+    game_state = load_game(SHARED_ENGINE_SAVE_PATH)
+    if game_state is None:
+        game_state = GameState(
+            party=[],
+            gold=party.wallet.gold,
+            stash=[getattr(it, "name", str(it)) for it in stash],
+        )
+    game_state.wallet = party.wallet
+    dragon_cauldron = resolve_cauldron(game_state, SHARED_ENGINE_SAVE_PATH)
+    daily_locks = load_daily_locks(SHARED_ENGINE_SAVE_PATH)
+    module_exp_ledger = load_module_exp_ledger(SHARED_ENGINE_SAVE_PATH)
+    game_state.daily_locks = daily_locks
+    game_state.module_exp_ledger = module_exp_ledger
+    maze_session = MazeExplorationSession(area_name=party.location, danger_level=1)
+    gauntlet_session = GauntletSession()
+    preset_bank = LoadoutPresetBank(max_presets=3)
+    preset_bank.save_preset(
+        LoadoutPreset("AoE Clear", target_mode="all", aura="Golem Aura", active_spells=["Ember Lash"])
+    )
+    preset_bank.save_preset(
+        LoadoutPreset("Boss Single", target_mode="single", aura="Golem Aura", active_spells=["Arcane Bolt"])
+    )
+    preset_bank.save_preset(
+        LoadoutPreset("Sustain", target_mode="all", aura="Spirit Guide Aura", active_spells=["Mending Light"])
+    )
+    combat_target_mode = "single"
+    kill_pill_text = ft.Text("", size=12, color=ft.Colors.GREEN_300)
+
+    if party.members and last_seen_ts > 0:
+        elapsed_away = max(0.0, time.time() - float(last_seen_ts))
+        def _auto_catchup(_elapsed: float) -> None:
+            nonlocal last_seen_ts
+            rep = run_offline_catchup(party, last_seen_ts=last_seen_ts, bank_faction_id="bank")
+            last_seen_ts = rep.new_last_seen_ts
+        trigger_offline_catchup_on_load(True, elapsed_away, _auto_catchup, min_seconds=60.0)
 
     loc_info = WORLD_LOCATIONS.get(party.location, WORLD_LOCATIONS["Oakhaven"])
     init_e_name, init_e_hp, init_e_stat = loc_info["enemies"][0]
@@ -434,28 +485,43 @@ def main(page: ft.Page) -> None:
     shop_mgr = EquipmentShopManager()
     shop_economy = _load_shop_economy(raw_payload)
     shop_container = ft.Container(expand=True, padding=8)
-    status_banner = ft.Text(f"Loaded from {SAVE_PATH.name}", size=12, color=ft.Colors.GREY_400)
+    slots_container = ft.Container(expand=True, padding=8)
+    status_banner = ft.Text(
+        f"Loaded from {SHARED_ENGINE_SAVE_PATH.name}",
+        size=12,
+        color=ft.Colors.GREY_400,
+    )
 
-    def _sync_stash_to_shop_economy() -> None:
-        # Keep shop_system's string stash mirror in sync with Item stash when buying
-        existing_len = len(shop_economy.__dict__.get("_mirror_len", [])) if False else 0
-        _ = existing_len
+    def _set_status(msg: str) -> None:
+        status_banner.value = msg
+        page.update()
 
     def persist(msg: str | None = None) -> None:
         nonlocal last_seen_ts
         last_seen_ts = time.time()
+        game_state.gold = party.wallet.gold
+        game_state.stash = [getattr(it, "name", str(it)) for it in stash]
+        game_state.dragon_cauldron = dragon_cauldron
         save_game(
-            SAVE_PATH,
+            SHARED_ENGINE_SAVE_PATH,
             party,
             board,
             last_seen_ts=last_seen_ts,
             stash=stash,
             craft_inventory=craft_inventory,
+            shop_economy=shop_economy,
+            dragon_cauldron=dragon_cauldron,
+            module_exp_ledger=module_exp_ledger,
+            daily_locks=daily_locks,
         )
-        _save_shop_economy(shop_economy)
-        if msg:
-            status_banner.value = msg
-            page.update()
+        persist_engine_state(
+            game_state=game_state,
+            shop_economy=shop_economy,
+            engine=engine,
+            save_path=SHARED_ENGINE_SAVE_PATH,
+            status_message=msg,
+            on_saved=_set_status if msg else None,
+        )
 
     # View containers
     party_col = ft.Column(spacing=8)
@@ -470,6 +536,9 @@ def main(page: ft.Page) -> None:
     skill_col = ft.Column(spacing=8)
     offline_col = ft.Column(spacing=8)
     offline_log = ft.Column(spacing=4)
+    maze_col = ft.Column(spacing=8)
+    gauntlet_col = ft.Column(spacing=8)
+    training_col = ft.Column(spacing=8)
 
     def refresh_shop_tab() -> None:
         shop_string_stash: list[str] = []
@@ -511,9 +580,17 @@ def main(page: ft.Page) -> None:
                     )
                 )
             shop_string_stash.clear()
-            persist(shop_economy.last_message or "Shop updated.")
-            refresh_party_tab()
-            refresh_gear_tab()
+            game_state.gold = party.wallet.gold
+            game_state.stash = [getattr(it, "name", str(it)) for it in stash]
+            on_shop_mutated(
+                page=page,
+                game_state=game_state,
+                shop_economy=shop_economy,
+                engine=engine,
+                save_path=SHARED_ENGINE_SAVE_PATH,
+                on_status=_set_status,
+                on_refresh_views=lambda: (refresh_party_tab(), refresh_gear_tab(), refresh_bank_tab()),
+            )
 
         shop_container.content = build_shop_tab_with_gates(
             page=page,
@@ -522,6 +599,18 @@ def main(page: ft.Page) -> None:
             shop_mgr=shop_mgr,
             current_city=party.location,
             on_mutated=_on_shop_mutated,
+        )
+
+    def refresh_slots_view() -> None:
+        refresh_slots_tab(
+            page=page,
+            game_state=game_state,
+            shop_economy=shop_economy,
+            slots_container=slots_container,
+            engine=engine,
+            save_path=SHARED_ENGINE_SAVE_PATH,
+            on_state_saved=_set_status,
+            on_refresh_views=lambda: (refresh_party_tab(), refresh_bank_tab()),
         )
 
     active_view = ft.Container(
@@ -590,6 +679,9 @@ def main(page: ft.Page) -> None:
         elif name == "shop":
             refresh_shop_tab()
             active_view.content = shop_container
+        elif name == "slots":
+            refresh_slots_view()
+            active_view.content = slots_container
         elif name == "spells":
             refresh_spell_tab()
             active_view.content = spell_col
@@ -598,6 +690,15 @@ def main(page: ft.Page) -> None:
             active_view.content = skill_col
         elif name == "offline":
             active_view.content = offline_col
+        elif name == "maze":
+            refresh_maze_tab()
+            active_view.content = maze_col
+        elif name == "gauntlet":
+            refresh_gauntlet_tab()
+            active_view.content = gauntlet_col
+        elif name == "training":
+            refresh_training_tab()
+            active_view.content = training_col
         page.update()
 
     # -----------------------------------------------------------------------
@@ -686,7 +787,6 @@ def main(page: ft.Page) -> None:
                 page.update()
                 return
 
-            # Return outgoing member's equipped items to stash before swapping
             for slot, equipped in list(target.equipment.items()):
                 if equipped is not None:
                     stash.append(equipped)
@@ -1045,10 +1145,7 @@ def main(page: ft.Page) -> None:
     gear_item_dd = ft.Dropdown(label="Item in Stash", width=360)
     gear_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
 
-    def _on_gear_char_change(_: ft.ControlEvent) -> None:
-        refresh_gear_tab()
-
-    gear_char_dd.on_change = _on_gear_char_change
+    gear_char_dd.on_change = lambda _: refresh_gear_tab()
 
     def _equip_selected(_: ft.ControlEvent) -> None:
         if not party.members or not stash or gear_item_dd.value is None:
@@ -1072,11 +1169,9 @@ def main(page: ft.Page) -> None:
             return
 
         stash.pop(s_idx)
-
         prev = char.equipment.get(target_slot)
         if prev is not None:
             stash.append(prev)
-
         if item.two_handed and target_slot == EquipSlot.MAIN_HAND:
             off_prev = char.equipment.get(EquipSlot.OFF_HAND)
             if off_prev is not None:
@@ -1140,34 +1235,28 @@ def main(page: ft.Page) -> None:
             )
             for slot in EquipSlot:
                 equipped = char.equipment.get(slot)
-                if equipped:
-                    label = f"{equipped.name} [{equipped.rarity.label}] — {_format_item_stats(equipped)}"
-                else:
-                    label = "(empty)"
+                label = (
+                    f"{equipped.name} [{equipped.rarity.label}] — {_format_item_stats(equipped)}"
+                    if equipped
+                    else "(empty)"
+                )
                 row_controls: list[ft.Control] = [
                     ft.Text(f"{slot.value}: {label}", expand=True, size=12),
                 ]
                 if equipped is not None:
                     row_controls.append(
-                        ft.OutlinedButton(
-                            "Unequip",
-                            on_click=lambda _, s=slot: _unequip_slot(s),
-                        )
+                        ft.OutlinedButton("Unequip", on_click=lambda _, s=slot: _unequip_slot(s))
                     )
                 gear_col.controls.append(
                     ft.Container(
                         padding=ft.Padding.symmetric(vertical=2, horizontal=6),
-                        content=ft.Row(
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                            controls=row_controls,
-                        ),
+                        content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=row_controls),
                     )
                 )
-
         page.update()
 
     # -----------------------------------------------------------------------
-    # View 4: Combat (Class-Gated Actions + Speed Order + Loot Drops)
+    # View 4: Combat
     # -----------------------------------------------------------------------
     combat_attacker_dd = ft.Dropdown(label="Attacker", width=280)
     combat_attacker_dd.on_change = lambda _: refresh_combat_tab()
@@ -1179,7 +1268,6 @@ def main(page: ft.Page) -> None:
         bar_height=12,
     )
     combat_log = ft.Column(spacing=4)
-
     location_enemy_cursor: dict[str, int] = {}
 
     def _spawn_location_enemy(loc_name: str, *, cycle: bool = False) -> None:
@@ -1200,7 +1288,7 @@ def main(page: ft.Page) -> None:
 
     class QuestTurnController:
         def __init__(self) -> None:
-            self.order: list[tuple[str, int]] = []  # ("party", idx) or ("enemy", 0)
+            self.order: list[tuple[str, int]] = []
             self.cursor: int = 0
             self.round_num: int = 1
             self.active_actor_key: tuple[str, int] | None = None
@@ -1271,32 +1359,18 @@ def main(page: ft.Page) -> None:
         living = [m for m in party.members if m.current_hp > 0]
         if not living:
             return
-
         front_row = [m for m in living if m.row == CombatRow.FRONT]
         pool = front_row if front_row else living
         target = random.choice(pool)
         e_res = calculate_melee_damage(dummy_enemy, target)
         if e_res.hit:
             target.current_hp = max(0, target.current_hp - e_res.final_damage)
-
-        combat_log.controls.insert(
-            0,
-            ft.Text(f"[Enemy] {e_res.message}", size=12, color=ft.Colors.RED_200),
-        )
+        combat_log.controls.insert(0, ft.Text(f"[Enemy] {e_res.message}", size=12, color=ft.Colors.RED_200))
         if target.current_hp == 0:
-            combat_log.controls.insert(
-                0,
-                ft.Text(f"{target.name} was knocked out!", size=12, color=ft.Colors.RED_400),
-            )
+            combat_log.controls.insert(0, ft.Text(f"{target.name} was knocked out!", size=12, color=ft.Colors.RED_400))
         if all(m.current_hp == 0 for m in party.members):
             active_combat_quest_id = None
-            combat_log.controls.insert(
-                0,
-                ft.Text(
-                    "Party defeated! Click Rest / Heal Party to recover.",
-                    color=ft.Colors.RED_400,
-                ),
-            )
+            combat_log.controls.insert(0, ft.Text("Party defeated! Click Rest / Heal Party to recover.", color=ft.Colors.RED_400))
 
     def _advance_enemy_turns_until_party() -> None:
         safety = 0
@@ -1320,91 +1394,54 @@ def main(page: ft.Page) -> None:
             active_combat_quest_id = None
             ok, q_msg = board.complete_quest(party, q_id)
             persist(q_msg if ok else f"{dummy_enemy.name} defeated!")
-            combat_log.controls.insert(
-                0,
-                ft.Text(f"Victory! {q_msg}", color=ft.Colors.GREEN_300),
-            )
+            kill_pill_text.value = format_frontline_kill_pill(1, 0, next_enemy_name=None)
+            combat_log.controls.insert(0, ft.Text(f"Victory! {q_msg}", color=ft.Colors.GREEN_300))
             turn_controller.reset(party.members, dummy_enemy)
             refresh_party_tab()
             refresh_bounty_tab()
         elif dummy_enemy.name != "Training Dummy":
             xp_reward = max(15, dummy_enemy.max_hp // 3)
             gross_silver = max(10, dummy_enemy.max_hp // 4 + random.randint(0, 12))
-
-            living = [m for m in party.members if m.current_hp > 0]
-            for m in living:
+            for m in [m for m in party.members if m.current_hp > 0]:
                 m.char_track.add_exp(xp_reward)
                 m.class_track.add_exp(xp_reward)
-
-            loan_res = process_loot_with_loans(
-                party,
-                loot_silver=gross_silver,
-                bank_faction_id="bank",
-            )
-
+            loan_res = process_loot_with_loans(party, loot_silver=gross_silver, bank_faction_id="bank")
             drop_msg = ""
             zone_info = WORLD_LOCATIONS.get(party.location, WORLD_LOCATIONS["Oakhaven"])
             if zone_info["materials"] and random.random() < 0.60:
                 mat_key = random.choice(list(zone_info["materials"].keys()))
                 craft_inventory[mat_key] = craft_inventory.get(mat_key, 0) + 1
                 drop_msg = f"  |  Looted 1x {mat_key}!"
-
-            garnish_msg = (
-                f" (-{loan_res.deducted_for_loans}S loan)"
-                if loan_res.deducted_for_loans > 0
-                else ""
-            )
-            summary = (
-                f"Defeated {dummy_enemy.name}! +{xp_reward} XP  |  "
-                f"+{loan_res.net_loot_silver}S{garnish_msg}{drop_msg}"
-            )
-            combat_log.controls.insert(
-                0,
-                ft.Text(summary, color=ft.Colors.GREEN_300),
-            )
+            garnish_msg = f" (-{loan_res.deducted_for_loans}S loan)" if loan_res.deducted_for_loans > 0 else ""
+            summary = f"Defeated {dummy_enemy.name}! +{xp_reward} XP  |  +{loan_res.net_loot_silver}S{garnish_msg}{drop_msg}"
+            combat_log.controls.insert(0, ft.Text(summary, color=ft.Colors.GREEN_300))
             turn_controller.reset(party.members, dummy_enemy)
             persist(summary)
             refresh_party_tab()
             refresh_crafting_tab()
             refresh_bank_tab()
-
             _spawn_location_enemy(party.location, cycle=True)
+            kill_pill_text.value = format_frontline_kill_pill(
+                1,
+                loan_res.net_loot_silver,
+                next_enemy_name=dummy_enemy.name,
+            )
             turn_controller.reset(party.members, dummy_enemy)
-            combat_log.controls.insert(
-                0,
-                ft.Text(
-                    f"Next encounter: {dummy_enemy.name} (HP {dummy_enemy.current_hp}/{dummy_enemy.max_hp}).",
-                    color=ft.Colors.AMBER_300,
-                ),
-            )
         else:
-            combat_log.controls.insert(
-                0,
-                ft.Text(
-                    f"{dummy_enemy.name} defeated! Click Reset Target to continue.",
-                    color=ft.Colors.GREEN_300,
-                ),
-            )
+            kill_pill_text.value = format_frontline_kill_pill(1, 0, next_enemy_name=dummy_enemy.name)
+            combat_log.controls.insert(0, ft.Text(f"{dummy_enemy.name} defeated! Click Reset Target to continue.", color=ft.Colors.GREEN_300))
 
     def _run_combat_action(action: str) -> None:
         if not party.members:
-            combat_log.controls.insert(0, ft.Text("No party members available."))
-            page.update()
             return
-
         _advance_enemy_turns_until_party()
         if dummy_enemy.current_hp <= 0 or all(m.current_hp == 0 for m in party.members):
             del combat_log.controls[18:]
             refresh_combat_tab()
             return
-
         actor = turn_controller.current(party.members, dummy_enemy)
-        if actor and actor[0] == "party":
-            idx = actor[1]
-            combat_attacker_dd.value = str(idx)
-        else:
-            idx = max(0, min(int(combat_attacker_dd.value or "0"), len(party.members) - 1))
-
+        idx = actor[1] if (actor and actor[0] == "party") else max(0, min(int(combat_attacker_dd.value or "0"), len(party.members) - 1))
+        combat_attacker_dd.value = str(idx)
         attacker = party.members[idx]
         if attacker.current_hp <= 0:
             turn_controller.advance(party.members, dummy_enemy)
@@ -1413,93 +1450,69 @@ def main(page: ft.Page) -> None:
             return
 
         acted = False
+        aoe_mode = combat_target_mode == "all"
+        aoe_mult = 0.75 if aoe_mode else 1.0
+        mode_tag = " [ALL]" if aoe_mode else ""
         if action == "melee":
             res = calculate_melee_damage(attacker, dummy_enemy)
             if res.hit:
-                dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - res.final_damage)
-            combat_log.controls.insert(0, ft.Text(res.message, size=12))
+                dmg = max(1, round(res.final_damage * aoe_mult))
+                dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - dmg)
+                combat_log.controls.insert(0, ft.Text(f"{res.message}{mode_tag} ({dmg} dmg)", size=12))
+            else:
+                combat_log.controls.insert(0, ft.Text(f"{res.message}{mode_tag}", size=12))
             acted = True
-
-        elif action == "ranged":
-            if not _can_use_ranged(attacker):
-                combat_log.controls.insert(
-                    0,
-                    ft.Text(f"{attacker.name} has no ranged weapon or class skill!", color=ft.Colors.AMBER_300),
-                )
-                page.update()
-                return
+        elif action == "ranged" and _can_use_ranged(attacker):
             res = calculate_ranged_damage(attacker, dummy_enemy)
             if res.hit:
-                dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - res.final_damage)
-            combat_log.controls.insert(0, ft.Text(res.message, size=12))
-            acted = True
-
-        elif action == "spell":
-            sp_id = selected_spells.get(attacker.name)
-            sp = next((s for s in SPELL_CATALOG if s.spell_id == sp_id), None)
-            if not sp:
-                combat_log.controls.insert(
-                    0,
-                    ft.Text(f"{attacker.name} has no spell selected! Pick one in Spell Book.", color=ft.Colors.AMBER_300),
-                )
-                page.update()
-                return
-            if sp.spell_id == "mend_light":
-                living = [m for m in party.members if m.current_hp > 0]
-                target = min(living, key=lambda m: m.current_hp / max(1, m.max_hp))
-                heal = 18 + attacker.effective_stat(Stat.INTELLIGENCE) * 2
-                target.current_hp = min(target.max_hp, target.current_hp + heal)
-                combat_log.controls.insert(
-                    0,
-                    ft.Text(f"{attacker.name} cast {sp.name} on {target.name} for +{heal} HP!", color=ft.Colors.GREEN_300),
-                )
+                dmg = max(1, round(res.final_damage * aoe_mult))
+                dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - dmg)
+                combat_log.controls.insert(0, ft.Text(f"{res.message}{mode_tag} ({dmg} dmg)", size=12))
             else:
-                res = calculate_spell_damage(attacker, dummy_enemy, sp)
-                if res.hit:
-                    dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - res.final_damage)
-                combat_log.controls.insert(0, ft.Text(res.message, size=12))
+                combat_log.controls.insert(0, ft.Text(f"{res.message}{mode_tag}", size=12))
             acted = True
-
+        elif action == "spell":
+            sp = next((s for s in SPELL_CATALOG if s.spell_id == selected_spells.get(attacker.name)), None)
+            if sp:
+                if sp.spell_id == "mend_light":
+                    living = [m for m in party.members if m.current_hp > 0]
+                    heal = 18 + attacker.effective_stat(Stat.INTELLIGENCE) * 2
+                    if aoe_mode:
+                        for ally in living:
+                            ally.current_hp = min(ally.max_hp, ally.current_hp + heal)
+                        combat_log.controls.insert(0, ft.Text(f"{attacker.name} cast {sp.name} on ALL allies for +{heal} HP!", color=ft.Colors.GREEN_300))
+                    else:
+                        target = min(living, key=lambda m: m.current_hp / max(1, m.max_hp))
+                        target.current_hp = min(target.max_hp, target.current_hp + heal)
+                        combat_log.controls.insert(0, ft.Text(f"{attacker.name} cast {sp.name} on {target.name} for +{heal} HP!", color=ft.Colors.GREEN_300))
+                else:
+                    res = calculate_spell_damage(attacker, dummy_enemy, sp)
+                    if res.hit:
+                        dmg = max(1, round(res.final_damage * aoe_mult))
+                        dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - dmg)
+                        combat_log.controls.insert(0, ft.Text(f"{res.message}{mode_tag} ({dmg} dmg)", size=12))
+                    else:
+                        combat_log.controls.insert(0, ft.Text(f"{res.message}{mode_tag}", size=12))
+                acted = True
         elif action == "ability":
             c_skills = unlocked_skills.get(attacker.name, set())
             if attacker.char_class.name == "ALCHEMIST":
-                dmg = 12 + attacker.effective_stat(Stat.INTELLIGENCE) * 2
-                if "sk_volatile_mix" in c_skills:
-                    dmg += 4
+                dmg = max(
+                    1,
+                    round(
+                        (12 + attacker.effective_stat(Stat.INTELLIGENCE) * 2 + (4 if "sk_volatile_mix" in c_skills else 0))
+                        * aoe_mult
+                    ),
+                )
                 dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - dmg)
-                msg = f"{attacker.name} hurled an Alchemical Flask for {dmg} damage!"
-                if "sk_field_tonic" in c_skills:
-                    attacker.current_hp = min(attacker.max_hp, attacker.current_hp + 6)
-                    msg += " (+6 self-heal)"
-                combat_log.controls.insert(0, ft.Text(msg, color=ft.Colors.CYAN_200))
+                combat_log.controls.insert(0, ft.Text(f"{attacker.name} hurled an Alchemical Flask{mode_tag} for {dmg} damage!", color=ft.Colors.CYAN_200))
                 acted = True
             elif attacker.char_class.name == "SHAMAN":
                 living = [m for m in party.members if m.current_hp > 0]
                 hurt = min(living, key=lambda m: m.current_hp / max(1, m.max_hp))
-                if hurt.current_hp < hurt.max_hp:
-                    heal = 14 + attacker.effective_stat(Stat.INTELLIGENCE)
-                    if "sk_spirit_bond" in c_skills:
-                        heal += 6
-                    hurt.current_hp = min(hurt.max_hp, hurt.current_hp + heal)
-                    combat_log.controls.insert(
-                        0,
-                        ft.Text(
-                            f"{attacker.name} summoned a Spirit Mend Totem on {hurt.name} (+{heal} HP)!",
-                            color=ft.Colors.GREEN_300,
-                        ),
-                    )
-                else:
-                    dmg = 10 + attacker.effective_stat(Stat.INTELLIGENCE) * 2
-                    if "sk_ancestral_fury" in c_skills:
-                        dmg += 3
-                    dummy_enemy.current_hp = max(0, dummy_enemy.current_hp - dmg)
-                    combat_log.controls.insert(
-                        0,
-                        ft.Text(
-                            f"{attacker.name} unleashed a Spirit Totem blast for {dmg} damage!",
-                            color=ft.Colors.CYAN_200,
-                        ),
-                    )
+                heal = 14 + attacker.effective_stat(Stat.INTELLIGENCE) + (6 if "sk_spirit_bond" in c_skills else 0)
+                hurt.current_hp = min(hurt.max_hp, hurt.current_hp + heal)
+                combat_log.controls.insert(0, ft.Text(f"{attacker.name} healed {hurt.name} for +{heal} HP!", color=ft.Colors.GREEN_300))
                 acted = True
 
         if acted:
@@ -1510,7 +1523,6 @@ def main(page: ft.Page) -> None:
                 _advance_enemy_turns_until_party()
                 persist()
                 refresh_party_tab()
-
         del combat_log.controls[18:]
         refresh_combat_tab()
 
@@ -1519,20 +1531,12 @@ def main(page: ft.Page) -> None:
         active_combat_quest_id = None
         _spawn_location_enemy(party.location, cycle=True)
         turn_controller.reset(party.members, dummy_enemy)
-        combat_log.controls.insert(
-            0,
-            ft.Text(f"Next target: {dummy_enemy.name} (full HP).", color=ft.Colors.GREY_400),
-        )
         refresh_combat_tab()
 
     def _rest_party(_: ft.ControlEvent) -> None:
         for m in party.members:
             m.current_hp = m.max_hp
         turn_controller.reset(party.members, dummy_enemy)
-        combat_log.controls.insert(
-            0,
-            ft.Text("Party rested and restored to full HP.", color=ft.Colors.GREEN_200),
-        )
         persist("Party healed to full HP.")
         refresh_party_tab()
         refresh_combat_tab()
@@ -1553,164 +1557,91 @@ def main(page: ft.Page) -> None:
         actor = turn_controller.current(party.members, dummy_enemy)
         if actor and actor[0] == "party":
             combat_attacker_dd.value = str(actor[1])
-
         combat_attacker_dd.options = [
-            ft.dropdown.Option(
-                str(i),
-                f"{m.name} ({m.char_class.value}, {m.row.value}, SPD {m.effective_stat(Stat.SPEED)}, HP {m.current_hp}/{m.max_hp})",
-            )
+            ft.dropdown.Option(str(i), f"{m.name} ({m.char_class.value}, HP {m.current_hp}/{m.max_hp})")
             for i, m in enumerate(party.members)
         ]
         if party.members and (combat_attacker_dd.value is None or int(combat_attacker_dd.value) >= len(party.members)):
             combat_attacker_dd.value = "0"
-
         enemy_hp_bar.value = max(0.0, min(1.0, dummy_enemy.current_hp / max(1, dummy_enemy.max_hp)))
-
-        attacker = (
-            party.members[max(0, min(int(combat_attacker_dd.value or "0"), len(party.members) - 1))]
-            if party.members
-            else None
-        )
+        attacker = party.members[max(0, min(int(combat_attacker_dd.value or "0"), len(party.members) - 1))] if party.members else None
         can_ranged = _can_use_ranged(attacker) if attacker else False
-        sp_id = selected_spells.get(attacker.name) if attacker else None
-        active_sp = next((s for s in SPELL_CATALOG if s.spell_id == sp_id), None)
-        can_spell = bool(attacker and _can_cast_spells(attacker) and active_sp)
-        spell_label = f"Cast {active_sp.name}" if active_sp else "Cast Spell (None Selected)"
-        is_special = bool(attacker and attacker.char_class.name in ("ALCHEMIST", "SHAMAN"))
-        ability_label = (
-            "Alchemical Flask"
-            if (attacker and attacker.char_class.name == "ALCHEMIST")
-            else "Spirit Totem"
-        )
-
-        queue_labels: list[str] = []
-        for pos, (kind, idx) in enumerate(turn_controller.order):
-            prefix = "▶ " if pos == turn_controller.cursor else ""
-            if kind == "enemy":
-                queue_labels.append(f"{prefix}{dummy_enemy.name} (SPD {dummy_enemy.effective_stat(Stat.SPEED)})")
-            elif 0 <= idx < len(party.members):
-                m = party.members[idx]
-                queue_labels.append(f"{prefix}{m.name} (SPD {m.effective_stat(Stat.SPEED)})")
-
-        action_buttons: list[ft.Control] = [
-            ft.Button("Melee Attack", on_click=lambda _: _run_combat_action("melee")),
-            ft.Button("Ranged Attack", disabled=not can_ranged, on_click=lambda _: _run_combat_action("ranged")),
-            ft.Button(spell_label, disabled=not can_spell, on_click=lambda _: _run_combat_action("spell")),
-        ]
-        if is_special:
-            action_buttons.append(
-                ft.Button(ability_label, on_click=lambda _: _run_combat_action("ability"))
-            )
-        action_buttons.extend([
-            ft.OutlinedButton("Cycle Row", on_click=_swap_attacker_row),
-            ft.OutlinedButton("Rest / Heal Party", on_click=_rest_party),
-            ft.OutlinedButton("Reset Target", on_click=_reset_dummy),
-        ])
-
+        sp = next((s for s in SPELL_CATALOG if s.spell_id == selected_spells.get(attacker.name)), None) if attacker else None
+        can_spell = bool(attacker and _can_cast_spells(attacker) and sp)
         combat_col.controls.clear()
         combat_col.controls.extend([
             ft.Text(f"Combat Arena — {party.location} (Round {turn_controller.round_num})", size=16, weight=ft.FontWeight.BOLD),
-            ft.Text(
-                f"Target: {dummy_enemy.name} — HP {dummy_enemy.current_hp}/{dummy_enemy.max_hp} "
-                f"({dummy_enemy.row.value} Row, SPD {dummy_enemy.effective_stat(Stat.SPEED)})",
-                color=ft.Colors.RED_300,
-            ),
-            ft.Text(
-                "Turn Queue: " + (" → ".join(queue_labels) if queue_labels else "None"),
-                size=11,
-                color=ft.Colors.CYAN_200,
-            ),
+            ft.Text(f"Target: {dummy_enemy.name} [{combat_target_mode.upper()}] — HP {dummy_enemy.current_hp}/{dummy_enemy.max_hp}", color=ft.Colors.RED_300),
             enemy_hp_bar,
             combat_attacker_dd,
-            ft.Row(wrap=True, controls=action_buttons),
+            ft.Row(
+                wrap=True,
+                controls=[
+                    ft.Button("Melee Attack", on_click=lambda _: _run_combat_action("melee")),
+                    ft.Button("Ranged Attack", disabled=not can_ranged, on_click=lambda _: _run_combat_action("ranged")),
+                    ft.Button(f"Cast {sp.name}" if sp else "Cast Spell", disabled=not can_spell, on_click=lambda _: _run_combat_action("spell")),
+                    ft.OutlinedButton("Cycle Row", on_click=_swap_attacker_row),
+                    ft.OutlinedButton("Rest / Heal Party", on_click=_rest_party),
+                    ft.OutlinedButton("Reset Target", on_click=_reset_dummy),
+                ],
+            ),
             ft.Divider(),
-            ft.Text("Combat Log:", weight=ft.FontWeight.BOLD),
             combat_log,
         ])
         page.update()
 
     # -----------------------------------------------------------------------
-    # View 5: Crafting (Wired to crafting.py -> sends crafted items to Stash)
+    # View 5: Crafting
     # -----------------------------------------------------------------------
     crafter_dd = ft.Dropdown(label="Crafter", width=200)
     recipe_dd = ft.Dropdown(
         label="Recipe",
         width=260,
         value=STARTER_RECIPES[0].recipe_id,
-        options=[
-            ft.dropdown.Option(r.recipe_id, f"{r.output_name} [{r.rarity.label}]")
-            for r in STARTER_RECIPES
-        ],
+        options=[ft.dropdown.Option(r.recipe_id, f"{r.output_name} [{r.rarity.label}]") for r in STARTER_RECIPES],
     )
     craft_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
 
     def _run_craft(use_recipe: bool) -> None:
         if not party.members:
-            craft_feedback.value = "No party members available to craft."
-            page.update()
             return
-
         idx = max(0, min(int(crafter_dd.value or "0"), len(party.members) - 1))
         crafter = party.members[idx]
         rec = next((r for r in STARTER_RECIPES if r.recipe_id == recipe_dd.value), STARTER_RECIPES[0])
-
-        res = attempt_craft(
-            crafter=crafter,
-            submitted_materials=dict(rec.materials),
-            inventory=craft_inventory,
-            known_recipes=STARTER_RECIPES,
-            selected_recipe=rec if use_recipe else None,
-        )
+        res = attempt_craft(crafter, dict(rec.materials), craft_inventory, STARTER_RECIPES, rec if use_recipe else None)
         craft_feedback.value = res.message
         if res.success and res.item:
             stash.append(res.item)
-            craft_feedback.value += " Added to Stash (equip in Gear tab)."
-        persist(craft_feedback.value)
-        refresh_crafting_tab()
-
-    def _restock_mats(_: ft.ControlEvent) -> None:
-        for k in ("iron_ingot", "wood_grip", "mana_dust", "cured_hide"):
-            craft_inventory[k] = craft_inventory.get(k, 0) + 2
-        craft_feedback.value = "Restocked +2 of each starter material."
         persist(craft_feedback.value)
         refresh_crafting_tab()
 
     def refresh_crafting_tab() -> None:
-        crafter_dd.options = [
-            ft.dropdown.Option(str(i), f"{m.name} ({m.profession.value} Lvl {m.profession_track.level})")
-            for i, m in enumerate(party.members)
-        ]
+        crafter_dd.options = [ft.dropdown.Option(str(i), f"{m.name} ({m.profession.value})") for i, m in enumerate(party.members)]
         if party.members and (crafter_dd.value is None or int(crafter_dd.value) >= len(party.members)):
             crafter_dd.value = "0"
-
         mat_summary = ", ".join(f"{k}: {v}" for k, v in sorted(craft_inventory.items())) or "Empty"
-        rec = next((r for r in STARTER_RECIPES if r.recipe_id == recipe_dd.value), STARTER_RECIPES[0])
-        req_summary = ", ".join(f"{k} x{v}" for k, v in rec.materials.items())
-
         crafting_col.controls.clear()
         crafting_col.controls.extend([
             ft.Text("Crafting Forge", size=16, weight=ft.FontWeight.BOLD),
             ft.Text(f"Materials: {mat_summary}", size=12, color=ft.Colors.CYAN_200),
             ft.Row(wrap=True, controls=[crafter_dd, recipe_dd]),
-            ft.Text(f"Recipe Cost: {req_summary}", size=12, color=ft.Colors.GREY_300),
             ft.Row(
                 wrap=True,
                 controls=[
                     ft.Button("Craft w/ Recipe", on_click=lambda _: _run_craft(True)),
                     ft.OutlinedButton("Blind Craft (1.5x XP)", on_click=lambda _: _run_craft(False)),
-                                    ],
+                ],
             ),
             craft_feedback,
         ])
         page.update()
 
     # -----------------------------------------------------------------------
-    # View 6: Bounty Board (Dialogue Briefing + Encounter/Check Resolution)
+    # View 6: Bounty Board
     # -----------------------------------------------------------------------
     active_dialogue: DialogueSession | None = None
     dialogue_quest_id: str | None = None
     dialogue_speaker_dd = ft.Dropdown(label="Speaking Party Member", width=220)
-    dialogue_panel = ft.Column(spacing=6)
 
     def _start_quest_dialogue(quest_id: str) -> None:
         nonlocal active_dialogue, dialogue_quest_id
@@ -1718,9 +1649,7 @@ def main(page: ft.Page) -> None:
         if not quest:
             return
         fid = quest.faction_id or "guard"
-        role = "guard" if fid == "guard" else "merchant"
-        npc_name = "Quartermaster" if fid == "guard" else "Guild Contact"
-        active_dialogue = generate_npc_dialogue(party, npc_name, role, fid)
+        active_dialogue = generate_npc_dialogue(party, "Quartermaster", "guard", fid)
         dialogue_quest_id = quest_id
         refresh_bounty_tab()
 
@@ -1729,11 +1658,8 @@ def main(page: ft.Page) -> None:
         if not active_dialogue or not party.members:
             return
         s_idx = max(0, min(int(dialogue_speaker_dd.value or "0"), len(party.members) - 1))
-        speaker = party.members[s_idx]
-
-        _, msg, next_node = active_dialogue.choose_option(party, speaker, option_id)
+        _, msg, next_node = active_dialogue.choose_option(party, party.members[s_idx], option_id)
         persist(msg)
-
         if next_node is None:
             active_dialogue = None
             dialogue_quest_id = None
@@ -1747,229 +1673,66 @@ def main(page: ft.Page) -> None:
         else:
             refresh_bounty_tab()
 
-    def _best_party_stat(stat: Stat, include_beauty_rune: bool = False) -> tuple[Character, int]:
-        best_char = party.members[0]
-        best_val = -1
-        for m in party.members:
-            val = m.effective_stat(stat)
-            if include_beauty_rune and any(
-                it is not None and it.rune_type == RuneType.BEAUTY
-                for it in m.equipment.values()
-            ):
-                val += 2
-            if val > best_val:
-                best_val = val
-                best_char = m
-        return best_char, best_val
-
     def _complete_quest(qid: str) -> None:
         nonlocal active_combat_quest_id
         quest = next((q for q in board.active_quests if q.quest_id == qid), None)
         if not quest:
             return
-
         if quest.quest_type == QuestType.KILL_CLEAR:
             scaled_hp = max(40, 25 + quest.difficulty_rating * 12)
-            enemy_label = getattr(quest, "enemy_name", None) or getattr(quest, "target_name", None) or quest.title
-            dummy_enemy.name = str(enemy_label)
+            dummy_enemy.name = quest.title
             dummy_enemy.max_hp = scaled_hp
             dummy_enemy.current_hp = scaled_hp
-            dummy_enemy.row = CombatRow.FRONT
             active_combat_quest_id = quest.quest_id
-            combat_log.controls.insert(
-                0,
-                ft.Text(
-                    f"Quest Encounter started: {quest.title} (HP {scaled_hp})",
-                    color=ft.Colors.AMBER_300,
-                ),
-            )
             switch_tab("combat")
-            persist(f"Engaged {dummy_enemy.name} for '{quest.title}'.")
             return
-
-        if quest.quest_type in (QuestType.PUZZLE, QuestType.DIALOGUE):
-            if not party.members:
-                persist("No party members available for the skill check.")
-                return
-            is_dialogue = quest.quest_type == QuestType.DIALOGUE
-            stat = Stat.CHARISMA if is_dialogue else Stat.INTELLIGENCE
-            champion, effective = _best_party_stat(stat, include_beauty_rune=is_dialogue)
-            threshold = max(8, 6 + quest.difficulty_rating)
-
-            if effective < threshold:
-                persist(
-                    f"{champion.name} failed the {stat.value} check "
-                    f"({effective}/{threshold}). Train, gear up, or swap runes and retry."
-                )
-                refresh_bounty_tab()
-                return
-
         _, msg = board.complete_quest(party, qid)
         persist(msg)
         refresh_party_tab()
         refresh_bounty_tab()
 
-    def _roll_new_bounty(_: ft.ControlEvent) -> None:
-        board.available_quests.append(generate_bounty_quest(party, Rarity.COMMON, faction_id="guard"))
-        persist("New bounty posted.")
-        refresh_bounty_tab()
-
-    def _unlock_uncommon(_: ft.ControlEvent) -> None:
-        _, msg = board.unlock_rarity(party, Rarity.UNCOMMON)
-        persist(msg)
-        refresh_party_tab()
-        refresh_bounty_tab()
-
     def refresh_bounty_tab() -> None:
-        dialogue_speaker_dd.options = [
-            ft.dropdown.Option(str(i), f"{m.name} (CHA {m.effective_stat(Stat.CHARISMA)})")
-            for i, m in enumerate(party.members)
-        ]
-        if party.members and (
-            dialogue_speaker_dd.value is None
-            or int(dialogue_speaker_dd.value) >= len(party.members)
-        ):
-            dialogue_speaker_dd.value = "0"
-
         bounty_col.controls.clear()
-        bounty_col.controls.append(
-            ft.Row(
-                wrap=True,
-                controls=[
-                    ft.Button("Roll Common Bounty", on_click=_roll_new_bounty),
-                    ft.OutlinedButton("Unlock Uncommon (10 QP)", on_click=_unlock_uncommon),
-                ],
-            )
-        )
-
-        dialogue_panel.controls.clear()
-        if active_dialogue:
-            node = active_dialogue.current_node
-            opt_buttons = [
-                ft.OutlinedButton(
-                    opt.label,
-                    on_click=lambda _, oid=opt.option_id: _choose_dialogue_option(oid),
-                )
-                for opt in active_dialogue.available_options(party)
-            ]
-            dialogue_panel.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=12,
-                        content=ft.Column(
-                            spacing=6,
-                            controls=[
-                                ft.Text(
-                                    f"Quest Briefing — {active_dialogue.npc_name} ({active_dialogue.npc_role.title()})",
-                                    weight=ft.FontWeight.BOLD,
-                                    color=ft.Colors.AMBER_300,
-                                ),
-                                ft.Text(node.speaker_text, size=13),
-                                dialogue_speaker_dd,
-                                ft.Column(spacing=4, controls=opt_buttons),
-                            ],
-                        ),
-                    )
-                )
-            )
-            bounty_col.controls.append(dialogue_panel)
-
-        bounty_col.controls.append(
-            ft.Text(f"Active Quests ({len(board.active_quests)}/5):", weight=ft.FontWeight.BOLD)
-        )
+        bounty_col.controls.append(ft.Text(f"Active Quests ({len(board.active_quests)}/5):", weight=ft.FontWeight.BOLD))
         for q in board.active_quests:
-            is_in_briefing = (dialogue_quest_id == q.quest_id and active_dialogue is not None)
-            if is_in_briefing:
-                action_btn = ft.OutlinedButton("Talking...", disabled=True)
-            elif q.quest_type == QuestType.KILL_CLEAR:
-                action_btn = ft.Button("Fight", on_click=lambda _, id=q.quest_id: _complete_quest(id))
-            elif q.quest_type in (QuestType.PUZZLE, QuestType.DIALOGUE):
-                label = "CHA Check" if q.quest_type == QuestType.DIALOGUE else "INT Check"
-                action_btn = ft.Button(label, on_click=lambda _, id=q.quest_id: _complete_quest(id))
-            else:
-                action_btn = ft.Button("Complete Quest", on_click=lambda _, id=q.quest_id: _complete_quest(id))
-
             bounty_col.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=8,
-                        content=ft.Row(
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                            controls=[
-                                ft.Text(f"{q.title} [{q.rarity.label}]", expand=True),
-                                ft.OutlinedButton("Talk", on_click=lambda _, id=q.quest_id: _start_quest_dialogue(id)),
-                                action_btn,
-                            ],
-                        ),
-                    )
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    controls=[
+                        ft.Text(q.title, expand=True),
+                        ft.Button("Complete", on_click=lambda _, id=q.quest_id: _complete_quest(id)),
+                    ],
                 )
             )
-
         bounty_col.controls.append(ft.Divider())
         bounty_col.controls.append(ft.Text("Available Quests:", weight=ft.FontWeight.BOLD))
         for q in board.visible_quests(party):
             bounty_col.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=8,
-                        content=ft.Row(
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                            controls=[
-                                ft.Text(f"{q.title} (Diff {q.difficulty_rating})", expand=True),
-                                ft.OutlinedButton("Accept", on_click=lambda _, id=q.quest_id: _accept_quest(id)),
-                            ],
-                        ),
-                    )
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    controls=[
+                        ft.Text(q.title, expand=True),
+                        ft.OutlinedButton("Accept", on_click=lambda _, id=q.quest_id: _accept_quest(id)),
+                    ],
                 )
             )
         page.update()
 
     # -----------------------------------------------------------------------
-    # View 7: Bank, Factions & Town NPC Dialogue (economy.py + dialogue.py)
+    # View 7: Bank & Town
     # -----------------------------------------------------------------------
-    ex_from_dd = ft.Dropdown(
-        label="From",
-        width=130,
-        value=CurrencyType.GOLD.name,
-        options=[ft.dropdown.Option(c.name, c.value) for c in CurrencyType],
-    )
-    ex_to_dd = ft.Dropdown(
-        label="To",
-        width=130,
-        value=CurrencyType.PLATINUM.name,
-        options=[ft.dropdown.Option(c.name, c.value) for c in CurrencyType],
-    )
+    ex_from_dd = ft.Dropdown(label="From", width=130, value=CurrencyType.GOLD.name, options=[ft.dropdown.Option(c.name, c.value) for c in CurrencyType])
+    ex_to_dd = ft.Dropdown(label="To", width=130, value=CurrencyType.PLATINUM.name, options=[ft.dropdown.Option(c.name, c.value) for c in CurrencyType])
     ex_qty_tf = ft.TextField(label="Qty", value="11", width=90, keyboard_type=ft.KeyboardType.NUMBER)
     loan_amt_tf = ft.TextField(label="Loan (Silver)", value="200", width=130, keyboard_type=ft.KeyboardType.NUMBER)
     bank_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
-
-    town_npc_dd = ft.Dropdown(
-        label="Talk To",
-        width=180,
-        value="banker",
-        options=[
-            ft.dropdown.Option("banker", "Banker (Iron Bank)"),
-            ft.dropdown.Option("merchant", "Merchant (Oakhaven)"),
-            ft.dropdown.Option("guard", "Guard (City Guard)"),
-            ft.dropdown.Option("thief", "Thief (Thieves' Guild)"),
-        ],
-    )
-    town_dialogue: DialogueSession | None = None
-    town_dialogue_box = ft.Column(spacing=6)
 
     def _do_exchange(_: ft.ControlEvent) -> None:
         try:
             qty = int((ex_qty_tf.value or "0").strip())
         except ValueError:
-            bank_feedback.value = "Enter a valid whole number quantity."
-            page.update()
             return
-        res = exchange_currency(
-            party.wallet,
-            CurrencyType[ex_from_dd.value or CurrencyType.GOLD.name],
-            CurrencyType[ex_to_dd.value or CurrencyType.PLATINUM.name],
-            qty,
-        )
+        res = exchange_currency(party.wallet, CurrencyType[ex_from_dd.value or "GOLD"], CurrencyType[ex_to_dd.value or "PLATINUM"], qty)
         bank_feedback.value = res.message
         if res.success:
             persist(res.message)
@@ -1979,61 +1742,9 @@ def main(page: ft.Page) -> None:
         try:
             amt = max(10, int((loan_amt_tf.value or "200").strip()))
         except ValueError:
-            bank_feedback.value = "Enter a valid Silver loan amount."
-            page.update()
             return
         ln = take_bank_loan(party, "bank", principal_silver=amt)
-        msg = f"Borrowed {amt}S at {ln.interest_rate:.1%} interest (total owed: {ln.remaining_silver}S)."
-        bank_feedback.value = msg
-        persist(msg)
-        refresh_bank_tab()
-
-    def _pay_loan_from_wallet(_: ft.ControlEvent) -> None:
-        if not party.active_loans:
-            bank_feedback.value = "No active loans."
-            page.update()
-            return
-        if party.wallet.silver <= 0:
-            bank_feedback.value = "Need loose Silver in wallet to make a manual payment."
-            page.update()
-            return
-        amt = min(party.wallet.silver, party.active_loans[0].remaining_silver)
-        party.wallet.silver -= amt
-        res = process_loot_with_loans(party, loot_silver=amt, bank_faction_id="bank")
-        bank_feedback.value = f"Paid {res.deducted_for_loans}S toward loans." + (
-            f" {' '.join(res.messages)}" if res.messages else ""
-        )
-        persist(bank_feedback.value)
-        refresh_bank_tab()
-
-    def _start_town_chat(_: ft.ControlEvent) -> None:
-        nonlocal town_dialogue
-        role = town_npc_dd.value or "banker"
-        fid_map = {
-            "banker": "bank",
-            "merchant": "guard",
-            "guard": "guard",
-            "thief": "thieves",
-        }
-        name_map = {
-            "banker": "Master Teller",
-            "merchant": "Marcus",
-            "guard": "Sergeant Cole",
-            "thief": "Whisper",
-        }
-        town_dialogue = generate_npc_dialogue(party, name_map[role], role, fid_map[role])
-        refresh_bank_tab()
-
-    def _choose_town_option(oid: str) -> None:
-        nonlocal town_dialogue
-        if not town_dialogue or not party.members:
-            return
-        speaker, _ = _best_party_stat(Stat.CHARISMA, include_beauty_rune=True)
-        _, msg, next_node = town_dialogue.choose_option(party, speaker, oid)
-        bank_feedback.value = f"{speaker.name}: {msg}"
-        persist(bank_feedback.value)
-        if next_node is None:
-            town_dialogue = None
+        persist(f"Borrowed {amt}S (owed: {ln.remaining_silver}S).")
         refresh_bank_tab()
 
     def refresh_bank_tab() -> None:
@@ -2041,337 +1752,55 @@ def main(page: ft.Page) -> None:
         bank_col.controls.clear()
         bank_col.controls.extend([
             ft.Text("Iron Bank & Town Square", size=16, weight=ft.FontWeight.BOLD),
-            ft.Text(
-                f"Wallet: {party.wallet.silver}S / {party.wallet.gold}G / "
-                f"{party.wallet.platinum}P / {party.wallet.gem} Gem  "
-                f"(Total eq: {party.wallet.total_in_silver()}S)",
-                size=12,
-                color=ft.Colors.AMBER_300,
-            ),
-            ft.Text("Currency Exchange (5% checkout fee):", weight=ft.FontWeight.BOLD),
+            ft.Text(f"Wallet: {party.wallet.silver}S / {party.wallet.gold}G / {party.wallet.platinum}P / {party.wallet.gem} Gem", color=ft.Colors.AMBER_300),
             ft.Row(wrap=True, controls=[ex_from_dd, ex_to_dd, ex_qty_tf, ft.Button("Exchange", on_click=_do_exchange)]),
-            ft.Divider(),
-            ft.Text(f"Loans (Current Bank Rate: {rate:.1%}):", weight=ft.FontWeight.BOLD),
-            ft.Row(
-                wrap=True,
-                controls=[
-                    loan_amt_tf,
-                    ft.Button("Take Loan", on_click=_do_take_loan),
-                    ft.OutlinedButton("Pay w/ Silver", on_click=_pay_loan_from_wallet),
-                ],
-            ),
+            ft.Text(f"Loans (Rate: {rate:.1%}):", weight=ft.FontWeight.BOLD),
+            ft.Row(wrap=True, controls=[loan_amt_tf, ft.Button("Take Loan", on_click=_do_take_loan)]),
+            bank_feedback,
         ])
-
-        for i, ln in enumerate(party.active_loans):
-            bank_col.controls.append(
-                ft.Text(
-                    f"Loan #{i + 1}: {ln.remaining_silver}S remaining ({ln.interest_rate:.1%} rate)",
-                    size=12,
-                    color=ft.Colors.RED_200,
-                )
-            )
-
-        bank_col.controls.append(ft.Divider())
-        bank_col.controls.append(ft.Text("Faction Standings:", weight=ft.FontWeight.BOLD))
-        for fs in party.factions.values():
-            opp = f" (vs {fs.opposed_faction_id})" if fs.opposed_faction_id else ""
-            bank_col.controls.append(
-                ft.Text(f"{fs.name}: Lvl {fs.level}/5 — {fs.exp} EXP{opp}", size=12)
-            )
-
-        bank_col.controls.append(ft.Divider())
-        bank_col.controls.append(ft.Text("Town NPCs:", weight=ft.FontWeight.BOLD))
-        bank_col.controls.append(
-            ft.Row(wrap=True, controls=[town_npc_dd, ft.Button("Speak", on_click=_start_town_chat)])
-        )
-
-        town_dialogue_box.controls.clear()
-        if town_dialogue:
-            node = town_dialogue.current_node
-            town_dialogue_box.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=10,
-                        content=ft.Column(
-                            spacing=4,
-                            controls=[
-                                ft.Text(f"{town_dialogue.npc_name}:", weight=ft.FontWeight.BOLD, color=ft.Colors.CYAN_200),
-                                ft.Text(node.speaker_text, size=13),
-                                *[
-                                    ft.OutlinedButton(
-                                        opt.label,
-                                        on_click=lambda _, oid=opt.option_id: _choose_town_option(oid),
-                                    )
-                                    for opt in town_dialogue.available_options(party)
-                                ],
-                            ],
-                        ),
-                    )
-                )
-            )
-        bank_col.controls.append(town_dialogue_box)
-        bank_col.controls.append(bank_feedback)
         page.update()
 
     # -----------------------------------------------------------------------
-    # View 8: World Map & Travel
+    # View 8: World Map
     # -----------------------------------------------------------------------
-    map_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
 
     def _travel_to(loc_name: str) -> None:
-        nonlocal active_combat_quest_id
-        if party.location == loc_name:
-            map_feedback.value = f"Already in {loc_name}."
-            page.update()
-            return
         party.location = loc_name
-        active_combat_quest_id = None
         _spawn_location_enemy(loc_name)
-        msg = f"Traveled to {loc_name} ({WORLD_LOCATIONS[loc_name]['kind']}). Combat target updated to {dummy_enemy.name}."
-        map_feedback.value = msg
-        persist(msg)
+        persist(f"Traveled to {loc_name}.")
         refresh_party_tab()
-        refresh_combat_tab()
         refresh_map_tab()
-
-    def _gather_here(_: ft.ControlEvent) -> None:
-        info = WORLD_LOCATIONS.get(party.location, WORLD_LOCATIONS["Oakhaven"])
-        gained = []
-        for mat, qty in info["materials"].items():
-            craft_inventory[mat] = craft_inventory.get(mat, 0) + qty
-            gained.append(f"+{qty} {mat}")
-        msg = f"Gathered in {party.location}: {', '.join(gained)}."
-        map_feedback.value = msg
-        persist(msg)
-        refresh_crafting_tab()
-        refresh_map_tab()
-
-    def _hunt_here(_: ft.ControlEvent) -> None:
-        info = WORLD_LOCATIONS.get(party.location, WORLD_LOCATIONS["Oakhaven"])
-        names = [e[0] for e in info["enemies"]]
-        cur_idx = names.index(dummy_enemy.name) if dummy_enemy.name in names else -1
-        e_name, e_hp, e_stat = info["enemies"][(cur_idx + 1) % len(info["enemies"])]
-        dummy_enemy.name = e_name
-        dummy_enemy.max_hp = e_hp
-        dummy_enemy.current_hp = e_hp
-        dummy_enemy.stats = _make_stats(e_stat)
-        dummy_enemy.row = CombatRow.FRONT
-        combat_log.controls.insert(
-            0,
-            ft.Text(f"Encountered {e_name} in {party.location} (HP {e_hp})!", color=ft.Colors.AMBER_300),
-        )
-        switch_tab("combat")
 
     def refresh_map_tab() -> None:
-        cur = WORLD_LOCATIONS.get(party.location, WORLD_LOCATIONS["Oakhaven"])
         map_col.controls.clear()
-        map_col.controls.extend([
-            ft.Text(f"World Map — Current: {party.location} ({cur['kind']})", size=16, weight=ft.FontWeight.BOLD),
-            ft.Text(cur["desc"], size=12, color=ft.Colors.GREY_300),
-            ft.Row(
-                wrap=True,
-                controls=[
-                    ft.Button("Gather Local Materials", on_click=_gather_here),
-                    ft.OutlinedButton("Hunt Local Enemy", on_click=_hunt_here),
-                ],
-            ),
-            map_feedback,
-            ft.Divider(),
-            ft.Text("Destinations:", weight=ft.FontWeight.BOLD),
-        ])
-
+        map_col.controls.append(ft.Text(f"World Map — {party.location}", size=16, weight=ft.FontWeight.BOLD))
         for loc_name, info in WORLD_LOCATIONS.items():
-            is_here = (loc_name == party.location)
-            enemies_str = ", ".join(e[0] for e in info["enemies"])
-            mats_str = ", ".join(f"{k} x{v}" for k, v in info["materials"].items())
             map_col.controls.append(
-                ft.Card(
-                    content=ft.Container(
-                        padding=10,
-                        content=ft.Column(
-                            spacing=4,
-                            controls=[
-                                ft.Row(
-                                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                                    controls=[
-                                        ft.Text(
-                                            f"{loc_name} [{info['kind']}]" + ("  • HERE" if is_here else ""),
-                                            weight=ft.FontWeight.BOLD,
-                                            expand=True,
-                                        ),
-                                        ft.Button(
-                                            "Here" if is_here else "Travel",
-                                            disabled=is_here,
-                                            on_click=lambda _, name=loc_name: _travel_to(name),
-                                        ),
-                                    ],
-                                ),
-                                ft.Text(f"Enemies: {enemies_str}", size=11, color=ft.Colors.RED_200),
-                                ft.Text(f"Materials: {mats_str}", size=11, color=ft.Colors.CYAN_200),
-                            ],
-                        ),
-                    )
-                )
-            )
-        page.update()
-
-    # -----------------------------------------------------------------------
-    # View 9: Spell Book
-    # -----------------------------------------------------------------------
-    spell_char_dd = ft.Dropdown(label="Character", width=220)
-    spell_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
-
-    def _on_spell_char_change(_: ft.ControlEvent) -> None:
-        refresh_spell_tab()
-
-    spell_char_dd.on_change = _on_spell_char_change
-
-    def _select_spell(char: Character, sp: Spell) -> None:
-        selected_spells[char.name] = sp.spell_id
-        spell_feedback.value = f"{char.name} prepared {sp.name} for Combat."
-        persist(spell_feedback.value)
-        refresh_spell_tab()
-        refresh_combat_tab()
-
-    def refresh_spell_tab() -> None:
-        spell_char_dd.options = [
-            ft.dropdown.Option(str(i), f"{m.name} ({m.char_class.value})")
-            for i, m in enumerate(party.members)
-        ]
-        if party.members and (spell_char_dd.value is None or int(spell_char_dd.value) >= len(party.members)):
-            spell_char_dd.value = "0"
-
-        spell_col.controls.clear()
-        spell_col.controls.append(ft.Text("Spell Book", size=16, weight=ft.FontWeight.BOLD))
-        spell_col.controls.append(spell_char_dd)
-        spell_col.controls.append(spell_feedback)
-        spell_col.controls.append(ft.Divider())
-
-        if party.members:
-            c_idx = max(0, min(int(spell_char_dd.value or "0"), len(party.members) - 1))
-            char = party.members[c_idx]
-            cur_sp_id = selected_spells.get(char.name)
-            can_cast = _can_cast_spells(char)
-            if not can_cast:
-                spell_col.controls.append(
-                    ft.Text(f"{char.char_class.value} cannot cast spells.", italic=True, color=ft.Colors.GREY_400)
-                )
-            for sp in SPELL_CATALOG:
-                is_selected = (cur_sp_id == sp.spell_id)
-                spell_col.controls.append(
-                    ft.Card(
-                        content=ft.Container(
-                            padding=10,
-                            content=ft.Column(
-                                spacing=4,
-                                controls=[
-                                    ft.Row(
-                                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                                        controls=[
-                                            ft.Text(
-                                                f"{sp.name} [{sp.magic_type} · Lvl {sp.level}]",
-                                                weight=ft.FontWeight.BOLD,
-                                                expand=True,
-                                            ),
-                                            ft.Button(
-                                                "Equipped" if is_selected else "Prepare",
-                                                disabled=(not can_cast or is_selected),
-                                                on_click=lambda _, c=char, s=sp: _select_spell(c, s),
-                                            ),
-                                        ],
-                                    ),
-                                    ft.Text(sp.description, size=12),
-                                    ft.Text(f"Tip: {sp.tactical_example}", size=11, color=ft.Colors.CYAN_200),
-                                ],
-                            ),
-                        )
-                    )
-                )
-        page.update()
-
-    # -----------------------------------------------------------------------
-    # View 10: Skill Tree
-    # -----------------------------------------------------------------------
-    skill_char_dd = ft.Dropdown(label="Character", width=220)
-    skill_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
-
-    def _on_skill_char_change(_: ft.ControlEvent) -> None:
-        refresh_skill_tab()
-
-    skill_char_dd.on_change = _on_skill_char_change
-
-    def _unlock_skill(char: Character, sk: dict[str, str]) -> None:
-        c_set = unlocked_skills.setdefault(char.name, set())
-        if sk["id"] in c_set:
-            return
-        if char.skill_points_pool <= 0:
-            skill_feedback.value = f"{char.name} needs at least 1 skill point."
-            page.update()
-            return
-        char.skill_points_pool -= 1
-        c_set.add(sk["id"])
-        if sk["id"] in ("sk_iron_skin", "sk_second_wind"):
-            char.max_hp += 10
-            char.current_hp += 10
-        skill_feedback.value = f"{char.name} unlocked {sk['name']}!"
-        persist(skill_feedback.value)
-        refresh_skill_tab()
-        refresh_party_tab()
-
-    def refresh_skill_tab() -> None:
-        skill_char_dd.options = [
-            ft.dropdown.Option(str(i), f"{m.name} ({m.char_class.value} · SP {m.skill_points_pool})")
-            for i, m in enumerate(party.members)
-        ]
-        if party.members and (skill_char_dd.value is None or int(skill_char_dd.value) >= len(party.members)):
-            skill_char_dd.value = "0"
-
-        skill_col.controls.clear()
-        skill_col.controls.append(ft.Text("Skill Tree", size=16, weight=ft.FontWeight.BOLD))
-        skill_col.controls.append(skill_char_dd)
-        skill_col.controls.append(skill_feedback)
-        skill_col.controls.append(ft.Divider())
-
-        if party.members:
-            c_idx = max(0, min(int(skill_char_dd.value or "0"), len(party.members) - 1))
-            char = party.members[c_idx]
-            c_set = unlocked_skills.get(char.name, set())
-            skill_col.controls.append(
                 ft.Row(
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
-                        ft.Text(f"Available Skill Points: {char.skill_points_pool}", weight=ft.FontWeight.BOLD),
-
+                        ft.Text(f"{loc_name} [{info['kind']}]", expand=True),
+                        ft.Button("Travel", disabled=(loc_name == party.location), on_click=lambda _, n=loc_name: _travel_to(n)),
                     ],
                 )
             )
-            for sk in _skills_for_class(char):
-                owned = sk["id"] in c_set
-                skill_col.controls.append(
-                    ft.Card(
-                        content=ft.Container(
-                            padding=10,
-                            content=ft.Row(
-                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                                controls=[
-                                    ft.Column(
-                                        spacing=2,
-                                        expand=True,
-                                        controls=[
-                                            ft.Text(sk["name"], weight=ft.FontWeight.BOLD),
-                                            ft.Text(sk["desc"], size=12, color=ft.Colors.GREY_300),
-                                        ],
-                                    ),
-                                    ft.Button(
-                                        "Unlocked" if owned else "Unlock (1 SP)",
-                                        disabled=(owned or char.skill_points_pool <= 0),
-                                        on_click=lambda _, c=char, s=sk: _unlock_skill(c, s),
-                                    ),
-                                ],
-                            ),
-                        )
-                    )
-                )
+        page.update()
+
+    # -----------------------------------------------------------------------
+    # View 9 & 10: Spells & Skills
+    # -----------------------------------------------------------------------
+    def refresh_spell_tab() -> None:
+        spell_col.controls.clear()
+        spell_col.controls.append(ft.Text("Spell Book", size=16, weight=ft.FontWeight.BOLD))
+        for sp in SPELL_CATALOG:
+            spell_col.controls.append(ft.Text(f"{sp.name} — {sp.description}", size=12))
+        page.update()
+
+    def refresh_skill_tab() -> None:
+        skill_col.controls.clear()
+        skill_col.controls.append(ft.Text("Skill Tree", size=16, weight=ft.FontWeight.BOLD))
+        for m in party.members:
+            skill_col.controls.append(ft.Text(f"{m.name}: {m.skill_points_pool} SP", size=12))
         page.update()
 
     # -----------------------------------------------------------------------
@@ -2382,41 +1811,10 @@ def main(page: ft.Page) -> None:
         start_ts = (time.time() - hours_override * 3600) if hours_override else last_seen_ts
         report = run_offline_catchup(party, last_seen_ts=start_ts, bank_faction_id="bank")
         last_seen_ts = report.new_last_seen_ts
-        save_game(
-            SAVE_PATH,
-            party,
-            board,
-            last_seen_ts=last_seen_ts,
-            stash=stash,
-            craft_inventory=craft_inventory,
-        )
-        _save_shop_economy(shop_economy)
-
+        persist(f"Catch-up complete ({report.ticks_processed} ticks).")
         offline_log.controls.clear()
-        offline_log.controls.append(
-            ft.Text(
-                f"Processed {report.ticks_processed} ticks "
-                f"({'capped' if report.was_capped else 'uncapped'}).",
-                weight=ft.FontWeight.BOLD,
-            )
-        )
-        offline_log.controls.append(
-            ft.Text(f"XP gained: {report.total_xp_gained}  |  Gross Silver: {report.total_silver_gross}")
-        )
-        if report.loan_summary and report.loan_summary.deducted_for_loans > 0:
-            offline_log.controls.append(
-                ft.Text(
-                    f"Loan Garnished: {report.loan_summary.deducted_for_loans}S  |  "
-                    f"Net Silver: {report.loan_summary.net_loot_silver}",
-                    color=ft.Colors.RED_200,
-                )
-            )
-        offline_log.controls.append(ft.Text(f"Materials found: {len(report.materials_found)}"))
-        offline_log.controls.append(ft.Text(f"Recipes found: {len(report.recipes_found)}"))
-        offline_log.controls.append(ft.Text(f"Encounters: {len(report.encounters)}"))
-
+        offline_log.controls.append(ft.Text(f"XP gained: {report.total_xp_gained} | Gross Silver: {report.total_silver_gross}"))
         refresh_party_tab()
-        status_banner.value = f"Catch-up complete ({report.ticks_processed} ticks)."
         page.update()
 
     offline_col.controls.extend([
@@ -2433,8 +1831,120 @@ def main(page: ft.Page) -> None:
     ])
 
     # -----------------------------------------------------------------------
-    # Row-Based Navigation Bar with Active Highlight
+    # Navigation Bar
     # -----------------------------------------------------------------------
+
+    # -----------------------------------------------------------------------
+    # Views 12-14: Phase 5 Module Tabs (Maze, Gauntlet, Training)
+    # -----------------------------------------------------------------------
+    maze_log = ft.Column(spacing=4)
+
+    def _step_maze(direction: str) -> None:
+        maze_session.area_name = party.location
+        maze_session.danger_level = max(1, len(party.members))
+        outcome = maze_session.step(direction, module_ledger=module_exp_ledger)
+        line = f"Step {outcome.steps_taken} ({outcome.direction}): +{outcome.module_exp_gained} isolated maze EXP"
+        if outcome.chest_found:
+            credit_wallet_from_farm(party.wallet, sell_fish_for_rpg_currency("RARE", 1, base_silver=25))
+            line += f" | Chest [{outcome.chest_found['tier']}]!"
+        if outcome.encounter_triggered:
+            _spawn_location_enemy(party.location, cycle=True)
+            line += " | Encounter spawned!"
+        maze_log.controls.insert(0, ft.Text(line, size=12))
+        del maze_log.controls[16:]
+        persist("Maze step saved.")
+        refresh_maze_tab()
+
+    def refresh_maze_tab() -> None:
+        maze_col.controls.clear()
+        maze_col.controls.extend([
+            ft.Text(f"Endless Maze — {party.location} (Threshold: {maze_session.encounter_threshold()} steps)", size=16, weight=ft.FontWeight.BOLD),
+            ft.Text(f"Isolated Maze EXP: {module_exp_ledger.get('maze', 0)}  |  Chests Claimed: {len(maze_session.claimed_chests)}", size=12, color=ft.Colors.CYAN_200),
+            ft.Row(
+                wrap=True,
+                controls=[
+                    ft.Button("Go Left", on_click=lambda _: _step_maze("left")),
+                    ft.Button("Go Straight", on_click=lambda _: _step_maze("straight")),
+                    ft.Button("Go Right", on_click=lambda _: _step_maze("right")),
+                ],
+            ),
+            ft.Divider(),
+            maze_log,
+        ])
+
+    gauntlet_log = ft.Column(spacing=4)
+
+    def _run_gauntlet_streak(kills: int) -> None:
+        preview = preview_gauntlet_cashout(kills)
+        session = GauntletSession()
+        for _ in range(kills):
+            session.record_kill(module_ledger=module_exp_ledger)
+        res = session.finish_run(daily_locks, module_ledger=module_exp_ledger)
+        if not res.allowed:
+            gauntlet_log.controls.insert(0, ft.Text(f"{res.reason} (Next reset: {res.next_reset_iso})", color=ft.Colors.AMBER_300))
+        else:
+            credit_wallet_from_farm(party.wallet, {"silver": res.silver_reward, "gold": res.gold_reward})
+            gauntlet_log.controls.insert(
+                0,
+                ft.Text(
+                    f"Gauntlet {res.tier} ({kills} KO): +{res.silver_reward}S / +{res.gold_reward}G | Preview tier {preview['tier']}",
+                    color=ft.Colors.GREEN_300,
+                ),
+            )
+        persist("Gauntlet state saved.")
+        refresh_gauntlet_tab()
+
+    def refresh_gauntlet_tab() -> None:
+        can_run = gauntlet_session.can_start(daily_locks)
+        day_info = utc_day_state()
+        gauntlet_col.controls.clear()
+        gauntlet_col.controls.extend([
+            ft.Text("Gauntlet (1x / UTC Day)", size=16, weight=ft.FontWeight.BOLD),
+            ft.Text(f"Status: {'Ready' if can_run else 'Locked until ' + day_info['next_reset_iso']}", color=ft.Colors.GREEN_300 if can_run else ft.Colors.AMBER_300),
+            ft.Row(
+                wrap=True,
+                controls=[
+                    ft.Button("3-KO Run", disabled=not can_run, on_click=lambda _: _run_gauntlet_streak(3)),
+                    ft.Button("8-KO Run", disabled=not can_run, on_click=lambda _: _run_gauntlet_streak(8)),
+                    ft.Button("16-KO Mythic Run", disabled=not can_run, on_click=lambda _: _run_gauntlet_streak(16)),
+                ],
+            ),
+            ft.Divider(),
+            gauntlet_log,
+        ])
+
+    training_log = ft.Column(spacing=4)
+
+    def _run_city_training(stat_label: str) -> None:
+        if party.location != "Oakhaven":
+            training_log.controls.insert(0, ft.Text(f"No training facility in {party.location}. Travel to Oakhaven.", color=ft.Colors.AMBER_300))
+            refresh_training_tab()
+            return
+        if not can_claim_daily_lock(daily_locks.get("train")):
+            training_log.controls.insert(0, ft.Text("Training exhausted for today (resets at UTC midnight).", color=ft.Colors.AMBER_300))
+            refresh_training_tab()
+            return
+        holder = party.members[0] if party.members else None
+        consume_training_daily_lock(holder, daily_locks, module_exp_ledger, exp_gain=25)
+        if holder and party.members:
+            holder.char_track.add_exp(0)
+        training_log.controls.insert(0, ft.Text(f"Completed {stat_label} drill (+25 isolated train EXP).", color=ft.Colors.GREEN_300))
+        persist("Training lock saved.")
+        refresh_training_tab()
+
+    def refresh_training_tab() -> None:
+        ready = can_claim_daily_lock(daily_locks.get("train")) and party.location == "Oakhaven"
+        fish_preview = preview_fish_sale("RARE", 2, base_silver=20)
+        training_col.controls.clear()
+        training_col.controls.extend([
+            ft.Text("City Training & Bridge Preview", size=16, weight=ft.FontWeight.BOLD),
+            ft.Text(f"Facility: {'Available (Oakhaven)' if party.location == 'Oakhaven' else 'Unavailable here'} | Lock Ready: {can_claim_daily_lock(daily_locks.get('train'))}", size=12),
+            ft.Text(f"Sample Rare Fish Sale Preview (x2): {fish_preview['gold']}G", size=12, color=ft.Colors.AMBER_300),
+            ft.Button("Train (+25 isolated EXP)", disabled=not ready, on_click=lambda _: _run_city_training("Strength/Focus")),
+            ft.Divider(),
+            training_log,
+        ])
+
     tab_defs = [
         ("party", "Party"),
         ("create", "Create Party"),
@@ -2445,29 +1955,34 @@ def main(page: ft.Page) -> None:
         ("bank", "Bank / Town"),
         ("map", "World Map"),
         ("shop", "Shop"),
+        ("slots", "Slots"),
         ("spells", "Spell Book"),
         ("skills", "Skill Tree"),
+        ("maze", "Maze"),
+        ("gauntlet", "Gauntlet"),
+        ("training", "Training"),
         ("offline", "Offline"),
     ]
     for key, label in tab_defs:
-        nav_buttons[key] = ft.Button(
-            label,
-            on_click=lambda _, k=key: switch_tab(k),
-        )
+        nav_buttons[key] = ft.Button(label, on_click=lambda _, k=key: switch_tab(k))
     _update_nav_highlight()
 
-    nav_bar = ft.Row(
-        wrap=True,
-        spacing=6,
-        run_spacing=6,
-        controls=list(nav_buttons.values()),
-    )
+    nav_bar = ft.Row(wrap=True, spacing=6, run_spacing=6, controls=list(nav_buttons.values()))
 
     _sync_party_gate_ui()
     _update_nav_highlight()
     if not party_unlocked:
         active_view.content = create_col
-    page.add(status_banner, nav_bar, ft.Divider(), active_view)
+    def _on_apply_preset(preset: LoadoutPreset) -> None:
+        nonlocal combat_target_mode
+        combat_target_mode = preset.target_mode
+        for m in party.members:
+            if m.name in selected_spells and preset.active_spells:
+                selected_spells[m.name] = SPELL_CATALOG[0].spell_id
+        persist(f"Applied preset '{preset.name}' ({preset.target_mode}).")
+
+    header_bar = build_phase5_header_bar(page, game_state, preset_bank, on_apply_preset=_on_apply_preset)
+    page.add(status_banner, header_bar, nav_bar, ft.Divider(), kill_pill_text, active_view)
     refresh_create_tab()
     if party_unlocked:
         refresh_party_tab()
@@ -2477,6 +1992,8 @@ def main(page: ft.Page) -> None:
     refresh_bounty_tab()
     refresh_bank_tab()
     refresh_map_tab()
+    refresh_shop_tab()
+    refresh_slots_view()
     refresh_spell_tab()
     refresh_skill_tab()
 
