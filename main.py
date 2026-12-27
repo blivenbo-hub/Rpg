@@ -5,7 +5,6 @@ import time
 from pathlib import Path
 
 import flet as ft
-from ui_phase5_bar import build_phase5_header_bar
 
 from architecture_bridge import can_claim_daily_lock, utc_day_state
 from combat_math import (
@@ -48,9 +47,9 @@ from modules.maze import MazeExplorationSession
 from modules.train import consume_training_daily_lock
 from offline_adventure import run_offline_catchup
 from phase5_scaling_affixes import (
-    format_frontline_kill_pill,
     LoadoutPreset,
     LoadoutPresetBank,
+    format_frontline_kill_pill,
     preview_fish_sale,
     preview_gauntlet_cashout,
 )
@@ -80,6 +79,7 @@ from slots_shop_save_patch import (
     refresh_slots_tab,
     resolve_cauldron,
 )
+from ui_phase5_bar import build_phase5_header_bar
 
 # ---------------------------------------------------------------------------
 # Safe Cross-Platform Save Path (Android APK + Linux/Windows/Termux)
@@ -1787,20 +1787,163 @@ def main(page: ft.Page) -> None:
         page.update()
 
     # -----------------------------------------------------------------------
-    # View 9 & 10: Spells & Skills
+    # View 9 & 10: Spells & Skills (Interactive)
     # -----------------------------------------------------------------------
+    spell_char_dd = ft.Dropdown(label="Caster", width=240)
+    spell_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
+    spell_char_dd.on_change = lambda _: refresh_spell_tab()
+
+    def _equip_spell(char_name: str, spell_id: str, spell_name: str) -> None:
+        selected_spells[char_name] = spell_id
+        spell_feedback.value = f"Equipped {spell_name} for {char_name}."
+        persist(spell_feedback.value)
+        refresh_spell_tab()
+        refresh_combat_tab()
+
     def refresh_spell_tab() -> None:
         spell_col.controls.clear()
         spell_col.controls.append(ft.Text("Spell Book", size=16, weight=ft.FontWeight.BOLD))
+        if not party.members:
+            spell_col.controls.append(ft.Text("Create a party first.", italic=True))
+            page.update()
+            return
+
+        spell_char_dd.options = [
+            ft.dropdown.Option(str(i), f"{m.name} ({m.char_class.value})")
+            for i, m in enumerate(party.members)
+        ]
+        if spell_char_dd.value is None or int(spell_char_dd.value) >= len(party.members):
+            spell_char_dd.value = "0"
+
+        char = party.members[int(spell_char_dd.value)]
+        can_cast = _can_cast_spells(char)
+        equipped_id = selected_spells.get(char.name)
+
+        spell_col.controls.append(spell_char_dd)
+        if not can_cast:
+            spell_col.controls.append(
+                ft.Text(
+                    f"{char.name} ({char.char_class.value}) is not a spellcasting class.",
+                    size=12,
+                    color=ft.Colors.GREY_400,
+                )
+            )
         for sp in SPELL_CATALOG:
-            spell_col.controls.append(ft.Text(f"{sp.name} — {sp.description}", size=12))
+            is_equipped = equipped_id == sp.spell_id
+            spell_col.controls.append(
+                ft.Card(
+                    content=ft.Container(
+                        padding=10,
+                        content=ft.Row(
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            controls=[
+                                ft.Column(
+                                    spacing=2,
+                                    expand=True,
+                                    controls=[
+                                        ft.Text(
+                                            f"{sp.name} [{sp.magic_type} | Lvl {sp.level}]",
+                                            weight=ft.FontWeight.BOLD,
+                                        ),
+                                        ft.Text(sp.description, size=12),
+                                        ft.Text(sp.tactical_example, size=11, color=ft.Colors.CYAN_200),
+                                    ],
+                                ),
+                                ft.Button(
+                                    "Equipped" if is_equipped else "Equip",
+                                    disabled=(not can_cast) or is_equipped,
+                                    on_click=lambda _, cn=char.name, sid=sp.spell_id, sn=sp.name: _equip_spell(
+                                        cn, sid, sn
+                                    ),
+                                ),
+                            ],
+                        ),
+                    )
+                )
+            )
+        spell_col.controls.append(spell_feedback)
         page.update()
+
+    skill_char_dd = ft.Dropdown(label="Character", width=240)
+    skill_feedback = ft.Text("", size=12, color=ft.Colors.AMBER_300)
+    skill_char_dd.on_change = lambda _: refresh_skill_tab()
+
+    def _unlock_skill(char: Character, skill_id: str, skill_name: str) -> None:
+        c_skills = unlocked_skills.setdefault(char.name, set())
+        if skill_id in c_skills:
+            return
+        if char.skill_points_pool < 1:
+            skill_feedback.value = f"{char.name} has no Skill Points left."
+            page.update()
+            return
+        char.skill_points_pool -= 1
+        c_skills.add(skill_id)
+        if skill_id in ("sk_iron_skin", "sk_second_wind"):
+            char.max_hp += 10
+            char.current_hp = min(char.max_hp, char.current_hp + 10)
+        elif skill_id == "sk_heavy_blow":
+            char.stats[Stat.STRENGTH] = char.stats.get(Stat.STRENGTH, 10) + 2
+        elif skill_id == "sk_arcane_focus":
+            char.stats[Stat.INTELLIGENCE] = char.stats.get(Stat.INTELLIGENCE, 10) + 2
+        elif skill_id in ("sk_mana_flow", "sk_keen_eye"):
+            char.stats[Stat.SPEED] = char.stats.get(Stat.SPEED, 10) + 1
+        skill_feedback.value = f"{char.name} unlocked {skill_name} (1 SP spent)."
+        persist(skill_feedback.value)
+        refresh_party_tab()
+        refresh_skill_tab()
 
     def refresh_skill_tab() -> None:
         skill_col.controls.clear()
         skill_col.controls.append(ft.Text("Skill Tree", size=16, weight=ft.FontWeight.BOLD))
-        for m in party.members:
-            skill_col.controls.append(ft.Text(f"{m.name}: {m.skill_points_pool} SP", size=12))
+        if not party.members:
+            skill_col.controls.append(ft.Text("Create a party first.", italic=True))
+            page.update()
+            return
+
+        skill_char_dd.options = [
+            ft.dropdown.Option(str(i), f"{m.name} ({m.char_class.value} — {m.skill_points_pool} SP)")
+            for i, m in enumerate(party.members)
+        ]
+        if skill_char_dd.value is None or int(skill_char_dd.value) >= len(party.members):
+            skill_char_dd.value = "0"
+
+        char = party.members[int(skill_char_dd.value)]
+        c_skills = unlocked_skills.get(char.name, set())
+
+        skill_col.controls.extend([
+            skill_char_dd,
+            ft.Text(f"Available Skill Points: {char.skill_points_pool} SP", size=12, color=ft.Colors.AMBER_300),
+        ])
+        for sk in _skills_for_class(char):
+            is_unlocked = sk["id"] in c_skills
+            skill_col.controls.append(
+                ft.Card(
+                    content=ft.Container(
+                        padding=10,
+                        content=ft.Row(
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            controls=[
+                                ft.Column(
+                                    spacing=2,
+                                    expand=True,
+                                    controls=[
+                                        ft.Text(sk["name"], weight=ft.FontWeight.BOLD),
+                                        ft.Text(sk["desc"], size=12, color=ft.Colors.GREY_300),
+                                    ],
+                                ),
+                                ft.Button(
+                                    "Unlocked" if is_unlocked else "Unlock (1 SP)",
+                                    disabled=is_unlocked or char.skill_points_pool < 1,
+                                    on_click=lambda _, ch=char, sid=sk["id"], sn=sk["name"]: _unlock_skill(
+                                        ch, sid, sn
+                                    ),
+                                ),
+                            ],
+                        ),
+                    )
+                )
+            )
+        skill_col.controls.append(skill_feedback)
         page.update()
 
     # -----------------------------------------------------------------------
