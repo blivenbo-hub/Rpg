@@ -1,0 +1,46 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Flet
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade "flet[all]"
+
+      - name: Build APK
+        run: >
+          flet build apk
+          --yes
+          -vv
+          --split-per-abi
+          --project "FarmSimulator"
+          --product "Farm Simulator"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FarmSimulator-APKs
+          path: build/apk/*.apk
+          if-no-files-found: error
